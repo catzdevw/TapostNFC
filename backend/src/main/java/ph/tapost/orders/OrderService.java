@@ -34,12 +34,12 @@ public class OrderService {
             return new Receipt(o.getReference(),o.getFulfillmentStatus(),o.getPaymentStatus());
         }
     }
-    public record AdminRow(String reference,String customerName,String email,String contactNumber,
+    public record AdminRow(UUID id, boolean hasArtwork, String reference,String customerName,String email,String contactNumber,
         String productCode,int quantity,String businessName,String customizationPreferences,
         String deliveryDetails,String additionalMessage,String fulfillmentStatus,
         String paymentStatus,java.time.Instant createdAt) {
-        public static AdminRow from(OrderInquiry o) {
-            return new AdminRow(o.getReference(),o.getCustomerName(),o.getEmail(),o.getContactNumber(),
+        public static AdminRow from(OrderInquiry o, boolean hasArtwork) {
+            return new AdminRow(o.getId(), hasArtwork, o.getReference(),o.getCustomerName(),o.getEmail(),o.getContactNumber(),
                 o.getProductCode(),o.getQuantity(),o.getBusinessName(),o.getCustomizationPreferences(),
                 o.getDeliveryDetails(),o.getAdditionalMessage(),o.getFulfillmentStatus(),
                 o.getPaymentStatus(),o.getCreatedAt());
@@ -102,6 +102,6 @@ public class OrderService {
         if (page<0 || size<1 || size>100)
             throw new ApiFailure(HttpStatus.BAD_REQUEST,"INVALID_PAGE","Invalid page or page size.");
         return orders.findAllByOrderByCreatedAtDesc(
-            org.springframework.data.domain.PageRequest.of(page,size)).map(AdminRow::from);
+            org.springframework.data.domain.PageRequest.of(page,size)).map(order -> AdminRow.from(order, assets.existsByOrderId(order.getId())));
     }
 }
