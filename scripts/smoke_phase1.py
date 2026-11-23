@@ -122,6 +122,16 @@ def main():
     status, _ = browser.call("/auth/verify-email", {"token": token})
     expect(status, 400, "verification token replay")
 
+    # Rejected credentials still consume rate budget; a separate transaction is required
+    # because the calling login service rolls back authentication failures.
+    for i in range(12):
+        status, _ = browser.call("/auth/login", {
+            "email": "nonexistent-" + EMAIL, "password": "not-the-password", "portal": "customer"})
+        expect(status, 401, f"failed login attempt {i + 1}")
+    status, rate_error = browser.call("/auth/login", {
+        "email": "nonexistent-" + EMAIL, "password": "not-the-password", "portal": "customer"})
+    expect(status, 429, f"failed-login rate limiting {rate_error}")
+
     status, body = browser.call("/auth/login", {"email": EMAIL, "password": "wrong", "portal": "customer"})
     expect(status, 401, "wrong password")
     status, body = browser.call("/auth/login", {"email": EMAIL, "password": OLD, "portal": "customer"})

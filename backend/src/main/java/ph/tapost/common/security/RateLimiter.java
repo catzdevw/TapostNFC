@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 import ph.tapost.common.web.ApiFailure;
 
 /** Persistent, transactional PostgreSQL rate limits. Keys are HMAC hashed, never stored raw. */
@@ -27,7 +28,7 @@ public class RateLimiter {
             return java.util.HexFormat.of().formatHex(mac.doFinal(value.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception ex) { throw new IllegalStateException(ex); }
     }
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void check(String category,String identity,int capacity,Duration duration) {
         String hash=hmac(identity);
         // Serialize concurrent attempts for this identity within the transaction.
