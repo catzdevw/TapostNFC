@@ -68,7 +68,7 @@ def main():
     expect(status,201,"create profile A")
     stable_id=p["id"]
     assert p["status"]=="DRAFT"
-    assert p["contactEmail"]==fields["contactEmail"] # owner can edit private data
+    assert p["contactEmail"]==fields["contactEmail"].lower() # normalized but owner-private
     status,_=Client().call("/me/profile")
     expect(status,403,"anonymous private profile")
     status,_=Client().call("/profiles/"+slug_a)
@@ -79,7 +79,7 @@ def main():
     expect(status,200,"owner preview")
     assert private_view["contactEmail"]=="" and private_view["phoneNumber"]==""
     assert len(private_view["links"])==1 and private_view["links"][0]["label"]=="Instagram"
-    assert "PRIVATE" not in json.dumps(private_view) and "Hidden private location" not in json.dumps(private_view)
+    assert fields["contactEmail"].lower() not in json.dumps(private_view) and "Hidden private location" not in json.dumps(private_view)
 
     fields_b=edit(slug_b,"Blair Business")
     status,created_b=b.call("/me/profile",fields_b)
