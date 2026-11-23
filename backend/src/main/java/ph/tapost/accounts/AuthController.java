@@ -29,7 +29,7 @@ public class AuthController {
             .body(new AuthDtos.Message("If eligible, check your email for a verification link."));
     }
     @PostMapping("/verification/resend")
-    public AuthDtos.Message resend(@Valid @RequestBody AuthDtos.Email body,HttpServletRequest req) {
+    public AuthDtos.Message resend(@Valid @RequestBody AuthDtos.EmailRequest body,HttpServletRequest req) {
         service.resend(body.email(),req.getRemoteAddr());
         return new AuthDtos.Message("If eligible, check your email for instructions.");
     }
@@ -39,7 +39,7 @@ public class AuthController {
         return new AuthDtos.Message("Email verified. You may now sign in.");
     }
     @PostMapping("/password/forgot")
-    public AuthDtos.Message forgot(@Valid @RequestBody AuthDtos.Email body,HttpServletRequest req) {
+    public AuthDtos.Message forgot(@Valid @RequestBody AuthDtos.EmailRequest body,HttpServletRequest req) {
         service.forgot(body.email(),req.getRemoteAddr());
         return new AuthDtos.Message("If eligible, check your email for instructions.");
     }

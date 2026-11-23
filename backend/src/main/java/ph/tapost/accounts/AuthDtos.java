@@ -17,7 +17,7 @@ public final class AuthDtos {
         String portal
     ) {}
     public record Token(@NotBlank String token) {}
-    public record Email(@NotBlank @Email String email) {}
+    public record EmailRequest(@NotBlank @Email String email) {}
     public record Reset(@NotBlank String token, @NotBlank @Size(min=12,max=128) String newPassword) {}
     public record Account(UUID id,String displayName,String email,String role,
                           boolean emailVerified,Instant createdAt) {
