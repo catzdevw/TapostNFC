@@ -27,6 +27,8 @@ export type OrderInput = {
 }
 
 export type AdminOrder = OrderInput & {
+  id: string
+  hasArtwork: boolean
   reference: string
   fulfillmentStatus: string
   paymentStatus: string
