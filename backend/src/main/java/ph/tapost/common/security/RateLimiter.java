@@ -31,7 +31,7 @@ public class RateLimiter {
     public void check(String category,String identity,int capacity,Duration duration) {
         String hash=hmac(identity);
         // Serialize concurrent attempts for this identity within the transaction.
-        jdbc.queryForObject("select pg_advisory_xact_lock(hashtext(?))",Object.class,category+hash);
+        jdbc.query("select pg_advisory_xact_lock(hashtext(?))",rs -> {},category+hash);
         Long count=jdbc.queryForObject(
             "select count(*) from rate_limit_events where category=? and key_hash=? and created_at > now() - (? * interval '1 second')",
             Long.class,category,hash,duration.toSeconds());

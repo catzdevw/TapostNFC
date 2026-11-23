@@ -49,3 +49,11 @@ tapost:
     reset-minutes: ${TAPOST_RESET_MINUTES:30}
   rate-limit:
     pepper: ${TAPOST_RATE_LIMIT_PEPPER:}
+  assets:
+    enabled: ${TAPOST_S3_ENABLED:false}
+    endpoint: ${TAPOST_S3_ENDPOINT:http://localhost:9000}
+    access-key: ${TAPOST_S3_ACCESS_KEY:}
+    secret-key: ${TAPOST_S3_SECRET_KEY:}
+    region: ${TAPOST_S3_REGION:us-east-1}
+    bucket: ${TAPOST_S3_BUCKET:tapost-artwork}
+    create-bucket: ${TAPOST_S3_CREATE_BUCKET:false}
