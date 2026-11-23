@@ -6,31 +6,17 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.cors.CorsConfigurationSource;
-import ph.tapost.accounts.UserAccountRepository;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }
     @Bean SecurityContextRepository securityContextRepository() { return new HttpSessionSecurityContextRepository(); }
-
-    @Bean UserDetailsService userDetailsService(UserAccountRepository users) {
-        return email -> users.findByEmail(email.toLowerCase(java.util.Locale.ROOT))
-            .map(account -> User.withUsername(account.getEmail())
-                .password(account.getPasswordHash())
-                .authorities("ROLE_" + account.getRole())
-                .disabled(account.getStatus().equals("SUSPENDED"))
-                .build())
-            .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException("Invalid credentials"));
-    }
 
     @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository repository) throws Exception {
         http.securityContext(c -> c.securityContextRepository(repository))
