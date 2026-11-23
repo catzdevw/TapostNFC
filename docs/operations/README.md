@@ -135,3 +135,13 @@ These workflows run on GitHub's hosted Linux runners. They are not evidence of m
 GitGuardian incident **37217747** previously flagged a Docker Compose environment-variable expression (appears to be a false positive); the project owner has **deferred formal disposition**. Do not treat it as resolved or disable scans. Before merge/launch, review current findings and document owner-approved disposition.
 
 Before production: secure one HTTPS origin, verified domain for permanent NFC URLs, SMTP sender/domain verification, rate-limit HMAC secret and reverse-proxy trust, production object-storage access policy, database backups/restore tests, CI green, per-role negative tests, owner-approved privacy/terms/support details, retention/deletion processes, and contact/support continuity. Physical card provisioning, ownership activation and payment/fulfillment workflows are not included in this phase.
+
+## Phase 2 — Customer profile testing
+
+Run `python3 scripts/smoke_profiles.py` while the backend and Vite proxy are running with PostgreSQL, Mailpit and S3Mock, and with a test administrator provisioned using `TAPOST_ADMIN_PROVISION_EMAIL` and `TAPOST_ADMIN_PROVISION_PASSWORD`. The Phase 1 E2E workflow now runs Phase 1 smoke tests followed by profile tests against the same real services.
+
+For profile photos, set `TAPOST_S3_ENABLED=true`, configure the private bucket, and use `TAPOST_S3_CREATE_BUCKET=true` **only for local tests**. All uploaded media is re-encoded into a distinct `profile-avatars/` prefix; order artwork is not changed.
+
+Review failed after-commit asset deletions by reconciling object keys in private storage with `profile_assets`. Do not expose object storage directly to the public.
+
+**Release blocker:** Social sharing metadata for `/p/{slug}` requires server/edge-rendering. Browser-only title updates do not satisfy crawler metadata. Owner-approved privacy terms, verified support contact, production deployment and GitGuardian disposition remain separate launch requirements.

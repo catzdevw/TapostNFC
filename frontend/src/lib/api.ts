@@ -46,7 +46,7 @@ export class ApiError extends Error {
 
 let csrf: { headerName: string; token: string } | null = null
 
-async function csrfToken() {
+export async function csrfToken() {
   if (csrf) return csrf
   const response = await fetch('/api/v1/auth/csrf', { credentials: 'same-origin', cache: 'no-store' })
   if (!response.ok) throw new ApiError(response.status, 'CSRF_UNAVAILABLE', 'Cannot initialize security token.')
@@ -56,7 +56,7 @@ async function csrfToken() {
 
 export function clearCsrf() { csrf = null }
 
-async function request<T>(path: string, method: 'GET' | 'POST', payload?: unknown,
+async function request<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', payload?: unknown,
   options: { idempotencyKey?: string; artwork?: File; } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   let body: BodyInit | undefined
@@ -90,6 +90,7 @@ async function request<T>(path: string, method: 'GET' | 'POST', payload?: unknow
     throw new ApiError(response.status, payload.code ?? 'REQUEST_FAILED',
       payload.message ?? 'Something went wrong. Please try again.', payload.fieldErrors)
   }
+  if(response.status===204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -97,4 +98,20 @@ export const api = {
   get: <T>(path: string) => request<T>(path, 'GET'),
   post: <T>(path: string, data?: unknown, options?: { idempotencyKey?: string; artwork?: File }) =>
     request<T>(path, 'POST', data, options),
+  patch: <T>(path: string, data: unknown) => request<T>(path, 'PATCH', data),
+  remove: <T>(path: string) => request<T>(path, 'DELETE'),
+  async upload<T>(path: string, file: File): Promise<T> {
+    const token = await csrfToken()
+    const data = new FormData()
+    data.append('file', file)
+    const response = await fetch('/api/v1'+path, {
+      method:'POST', credentials:'same-origin', cache:'no-store',
+      headers: { [token.headerName]:token.token, Accept:'application/json' }, body:data,
+    }).catch(() => { throw new ApiError(0,'NETWORK_ERROR','Cannot reach TAPOST.') })
+    if(!response.ok) {
+      const parsed = await response.json().catch(() => ({})) as {code?:string;message?:string}
+      throw new ApiError(response.status,parsed.code ?? 'UPLOAD_FAILED',parsed.message ?? 'Unable to upload image.')
+    }
+    return response.json() as Promise<T>
+  },
 }

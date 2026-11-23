@@ -30,7 +30,7 @@ class Client:
             headers["Content-Type"] = "application/json"
         if key:
             headers["Idempotency-Key"] = key
-        if verb == "POST" and csrf:
+        if verb in ("POST", "PATCH", "DELETE") and csrf:
             status, csrf_data = self.call("/auth/csrf")
             expect(status, 200, "csrf")
             headers[csrf_data["headerName"]] = csrf_data["token"]

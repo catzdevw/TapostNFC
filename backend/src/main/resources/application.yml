@@ -15,6 +15,10 @@ spring:
     jdbc:
       initialize-schema: never
     timeout: 12h
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}

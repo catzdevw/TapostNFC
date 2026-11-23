@@ -83,3 +83,58 @@ Rate limits (per server-observed client address unless otherwise specified): reg
 
 - `GET /api/v1/system/ping`: `{"status":"ok","service":"tapost-backend"}`
 - `GET /actuator/health`: `{"status":"UP"}` with the underlying database healthy
+
+## TAPOST-003 profile endpoints
+
+All endpoints use `/api/v1`. Private routes require an authenticated CUSTOMER session with CSRF for POST, PATCH and DELETE. `GET /profiles/*` routes are public and never return account data.
+
+| Method | Route | Role | Purpose |
+|---|---|---|---|
+| GET | `/me/profile` | CUSTOMER | Read editable primary profile or 404 |
+| POST | `/me/profile` | CUSTOMER | Create primary profile; 201 |
+| PATCH | `/me/profile` | CUSTOMER | Update editable profile with `version`; 409 on stale revision |
+| GET | `/me/profile/preview` | CUSTOMER | Private preview using public-visible projection |
+| POST | `/me/profile/publish` | CUSTOMER / verified email | Publish complete profile |
+| POST | `/me/profile/unpublish` | CUSTOMER | Return published profile to draft |
+| POST | `/me/profile/avatar` | CUSTOMER | Multipart file part `file`; requires configured S3 |
+| GET | `/me/profile/avatar` | CUSTOMER | Private image/png response |
+| DELETE | `/me/profile/avatar` | CUSTOMER | Remove association; 204 |
+| GET | `/profiles/{slug}` | PUBLIC | Published, visibility-filtered JSON or neutral 404 |
+| GET | `/profiles/{slug}/avatar` | PUBLIC | Image only if published and present |
+| GET | `/profiles/{slug}/vcard` | PUBLIC | Download vCard made from public fields only |
+| POST | `/admin/profiles/{id}/suspend` | ADMIN | Suspend and immediately hide profile |
+| POST | `/admin/profiles/{id}/restore` | ADMIN | Restore suspended profile to draft |
+
+Example `POST /me/profile` or `PATCH /me/profile` request:
+
+```json
+{
+  "slug":"alex-morgan",
+  "displayName":"Alex Morgan",
+  "professionalTitle":"Creative Director",
+  "businessName":"Example Studio",
+  "biography":"Building brands and digital experiences.",
+  "contactEmail":"contact@example.org",
+  "phoneNumber":"+639171234567",
+  "websiteUrl":"https://example.org",
+  "address":"Bohol, Philippines",
+  "titlePublic":true,
+  "businessPublic":true,
+  "biographyPublic":true,
+  "emailPublic":false,
+  "phonePublic":false,
+  "websitePublic":true,
+  "addressPublic":false,
+  "links":[
+    {"type":"SOCIAL","label":"Instagram","url":"https://instagram.com/example","isPublic":true},
+    {"type":"CUSTOM","label":"Private link","url":"https://example.org/private","isPublic":false}
+  ],
+  "version":null
+}
+```
+
+For PATCH, use the current numeric `version` from `GET /me/profile`. The server ignores any supplied `ownerId` because ownership is determined by the session. API responses contain status, version and timestamps privately; the public response contains only approved fields. When no profile is public, return `PROFILE_UNAVAILABLE` and HTTP 404 rather than revealing owner identity or draft status.
+
+Publication requires an email-verified customer, a display name, visible professional title and at least one visible contact action (contact email, phone, website or link). A suspended profile cannot be self-republished.
+
+The original `/t/{publicToken}` NFC card resolver remains reserved for TAPOST-004. The public profile UUID persists across slug changes.
