@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import type { PublicProfile } from '../pages/ProfileTypes'
 
-function Action({ href, children, primary=false }: {href:string;children:React.ReactNode;primary?:boolean}) {
+function Action({ href, children, primary=false }: {href:string;children:ReactNode;primary?:boolean}) {
   return <a href={href} target={href.startsWith('https://') || href.startsWith('http://') ? '_blank' : undefined}
     rel="noopener noreferrer" className={primary
       ? 'inline-flex min-h-12 items-center justify-center rounded-full bg-neutral-950 px-6 text-sm font-semibold text-white hover:bg-neutral-700'
