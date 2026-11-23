@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { SiteLayout } from '../components/SiteLayout'
 import { api, ApiError, clearCsrf } from '../lib/api'
 import type { Account, AdminOrder, Page } from '../lib/api'
+import { ProfileSummary } from './ProfilePages'
 
 function AuthFrame({ title, subtitle, children }: { title:string; subtitle:string; children:ReactNode }) {
   return <SiteLayout><div className="container-pad flex min-h-[65vh] items-start justify-center py-16">
@@ -206,10 +207,7 @@ export function CustomerDashboard() {
         </dl>
         {!account.emailVerified && <div className="mt-7 rounded-xl bg-neutral-100 p-4"><p className="mb-3 text-sm">Check your inbox to verify your email before future card activation.</p><button className="btn-outline" disabled={sending} onClick={resend}>{sending?'Sending…':'Resend verification email'}</button></div>}
       </section>
-      <section className="rounded-[24px] border border-neutral-200 p-7"><h2 className="text-xl font-semibold">What's coming next</h2>
-        <p className="mt-5 text-sm leading-8 text-neutral-600">In a later release, you’ll be able to activate cards and publish a digital business profile. Nothing has been assigned to your account yet.</p>
-        <div className="mt-7 space-y-3"><div className="rounded-xl bg-neutral-100 px-5 py-4 text-sm">Profile editor — coming soon</div><div className="rounded-xl bg-neutral-100 px-5 py-4 text-sm">My NFC cards — coming soon</div></div>
-      </section>
+      <ProfileSummary/>
     </div>
   </div></SiteLayout>
 }
