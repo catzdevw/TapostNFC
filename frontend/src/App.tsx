@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { FAQPage, HomePage, HowItWorksPage, PolicyPage, ProductsPage, SupportPage } from './pages/PublicPages'
 import { OrderPage } from './pages/OrderPage'
+import { ProfileEditor, ProfilePreviewPage, PublicProfilePage } from './pages/ProfilePages'
 import { RegisterPage, LoginPage, VerifyEmailPage, ForgotPasswordPage,
   ResetPasswordPage, ProtectedRoute, CustomerDashboard, AdminDashboard } from './pages/AccountPages'
 
@@ -28,7 +29,9 @@ export default function App() {
     <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
     <Route path="/reset-password" element={<ResetPasswordPage/>}/>
     <Route path="/dashboard" element={<ProtectedRoute role="CUSTOMER"><CustomerDashboard/></ProtectedRoute>}/>
-    <Route path="/dashboard/profile" element={<ProtectedRoute role="CUSTOMER"><ComingSoon subject="Digital profile editor"/></ProtectedRoute>}/>
+    <Route path="/dashboard/profile" element={<ProtectedRoute role="CUSTOMER"><ProfileEditor/></ProtectedRoute>}/>
+    <Route path="/dashboard/profile/preview" element={<ProtectedRoute role="CUSTOMER"><ProfilePreviewPage/></ProtectedRoute>}/>
+    <Route path="/p/:slug" element={<PublicProfilePage/>}/>
     <Route path="/dashboard/cards" element={<ProtectedRoute role="CUSTOMER"><ComingSoon subject="My TAPOST cards"/></ProtectedRoute>}/>
     <Route path="/admin" element={<ProtectedRoute role="ADMIN"><AdminDashboard/></ProtectedRoute>}/>
     <Route path="/admin/*" element={<ProtectedRoute role="ADMIN"><ComingSoon subject="Admin operations"/></ProtectedRoute>}/>
