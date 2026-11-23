@@ -4,8 +4,7 @@ import http.cookiejar
 import json
 import os
 import re
-import struct
-import zlib
+import base64
 import time
 import uuid
 from urllib import request, error
@@ -167,18 +166,13 @@ def main():
     expect(status, 409, "idempotency key conflict")
 
     if os.environ.get("TEST_ARTWORK") == "true":
-        # Produce a valid 1x1 RGBA PNG with CRCs rather than a truncated static fixture.
-        def png_chunk(tag, data):
-            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
-        ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
-        image = (b"\\x89PNG\\r\\n\\x1a\\n"
-                 + png_chunk(b"IHDR", ihdr)
-                 + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00\\x00\\x00\\xff"))
-                 + png_chunk(b"IEND", b""))
+        # Validated against Java 21 ImageIO: 1x1 RGBA PNG with correct CRCs.
+        image = base64.b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==")
         status, uploaded = browser.multipart("/orders", order, "sample.png", image, str(uuid.uuid4()))
         expect(status, 201, f"private artwork upload {uploaded}")
         status, rejected = browser.multipart(
-            "/orders", order, "broken.png", b"\\x89PNG\\r\\n\\x1a\\ncorrupted", str(uuid.uuid4()))
+            "/orders", order, "broken.png", base64.b64decode("iVBORw0KGgo="), str(uuid.uuid4()))
         expect(status, 422, f"corrupted artwork rejected {rejected}")
 
     # Password reset revokes the currently signed-in JDBC session.
