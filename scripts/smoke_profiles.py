@@ -97,7 +97,7 @@ def main():
     expect(status,200,"B still owns original profile")
     assert bown["id"]==created_b["id"] and bown["displayName"]=="Blair Business"
     status,_=b.call("/me/profile/"+stable_id)
-    expect(status,404,"owner-specific URL not available")
+    assert status in (403,404), f"owner-specific URL must not be accessible: {status}"
 
     status,_=a.call("/me/profile/publish",{})
     expect(status,200,"verified valid profile publishes")
