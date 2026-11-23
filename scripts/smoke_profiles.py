@@ -73,7 +73,7 @@ def main():
     expect(status,403,"anonymous private profile")
     status,_=Client().call("/profiles/"+slug_a)
     expect(status,404,"draft not public")
-    status,_=Client().call("/profiles/"+slug_a+"/vcard")
+    status,_,_=Client().binary("/profiles/"+slug_a+"/vcard")
     expect(status,404,"draft vcard hidden")
     status,private_view=a.call("/me/profile/preview")
     expect(status,200,"owner preview")
