@@ -62,7 +62,11 @@ public class PrivateArtworkStorage {
                 } finally { reader.dispose(); }
             }
         } catch (ApiFailure ex) { throw ex; }
-        catch (Exception ex) {
+        catch (java.io.IOException ex) { throw invalid(); }
+        catch (software.amazon.awssdk.core.exception.SdkException ex) {
+            // Never log object bytes, keys, filenames, credentials or customer contents.
+            org.slf4j.LoggerFactory.getLogger(PrivateArtworkStorage.class)
+                .warn("Private artwork storage API request failed: {}", ex.getClass().getSimpleName());
             throw new ApiFailure(HttpStatus.SERVICE_UNAVAILABLE,"ARTWORK_UNAVAILABLE",
                 "Artwork storage is unavailable. Please retry later.");
         }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """TAPOST Phase 1 black-box smoke: real HTTP, PostgreSQL, SMTP capture, cookies and CSRF."""
-import base64
 import http.cookiejar
 import json
 import os
 import re
+import struct
+import zlib
 import time
 import uuid
 from urllib import request, error
@@ -156,9 +157,19 @@ def main():
     expect(status, 409, "idempotency key conflict")
 
     if os.environ.get("TEST_ARTWORK") == "true":
-        image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg==")
+        # Produce a valid 1x1 RGBA PNG with CRCs rather than a truncated static fixture.
+        def png_chunk(tag, data):
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+        ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+        image = (b"\\x89PNG\\r\\n\\x1a\\n"
+                 + png_chunk(b"IHDR", ihdr)
+                 + png_chunk(b"IDAT", zlib.compress(b"\\x00\\x00\\x00\\x00\\xff"))
+                 + png_chunk(b"IEND", b""))
         status, uploaded = browser.multipart("/orders", order, "sample.png", image, str(uuid.uuid4()))
         expect(status, 201, f"private artwork upload {uploaded}")
+        status, rejected = browser.multipart(
+            "/orders", order, "broken.png", b"\\x89PNG\\r\\n\\x1a\\ncorrupted", str(uuid.uuid4()))
+        expect(status, 422, f"corrupted artwork rejected {rejected}")
 
     # Password reset revokes the currently signed-in JDBC session.
     status, _ = browser.call("/auth/password/forgot", {"email": EMAIL})
