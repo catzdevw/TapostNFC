@@ -1,9 +1,9 @@
 name: TAPOST Phase 1 End-to-End
 on:
   push:
-    branches: [feat/tapost-002-public-auth]
+    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles]
   pull_request:
-    branches: [feat/tapost-001-foundation, main]
+    branches: [feat/tapost-001-foundation, feat/tapost-002-public-auth, main]
 concurrency:
   group: tapost-phase1-${{ github.ref }}
   cancel-in-progress: true
@@ -110,7 +110,7 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:5173/api/v1/system/ping
-          python3 scripts/smoke_phase1.py || {
+          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py || {
             echo "----- backend log tail -----"
             tail -n 220 /tmp/tapost-phase1-backend.log
             echo "----- vite log tail -----"
