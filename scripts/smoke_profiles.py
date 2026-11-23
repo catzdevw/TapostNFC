@@ -195,6 +195,16 @@ def main():
         status,_=a.call("/me/profile/publish",{})
         expect(status,200,"owner can publish after admin restoration")
 
+    # CI-only browser session for visual verification. The cookie is never part of artifacts.
+    cookies=[{"name":c.name,"value":c.value} for c in a.jar if c.name in ("SESSION","JSESSIONID")]
+    if not cookies:
+        raise AssertionError("No signed-in session available for visual verification")
+    screenshot_info=json.dumps({"slug":slug_changed,"cookies":cookies})
+    secure_path="/tmp/tapost-profile-screenshot.json"
+    fd=os.open(secure_path,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+    with os.fdopen(fd,"w") as handle:
+        handle.write(screenshot_info)
+
     print("PASS TAPOST-003: owner-scoped profile CRUD, draft/privacy projection, unpublished 404")
     print("PASS TAPOST-003: verified publication, immutable ID/slug changes, hidden links and vCard")
     print("PASS TAPOST-003: validation, optimistic concurrency, sanitized private avatar, deletion")
