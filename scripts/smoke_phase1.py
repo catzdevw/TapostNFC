@@ -219,6 +219,20 @@ def main():
         found = [o for o in incoming.get("content", []) if o.get("reference") == receipt["reference"]]
         if len(found) != 1:
             raise AssertionError("Submitted order not visible in administrator list")
+        if found[0].get("hasArtwork") is not False:
+            raise AssertionError("Order without artwork was incorrectly flagged")
+        if artwork_reference:
+            matched = [o for o in incoming.get("content", []) if o.get("reference") == artwork_reference]
+            if len(matched) != 1 or not matched[0].get("hasArtwork") or not matched[0].get("id"):
+                raise AssertionError("Uploaded artwork is missing from the admin order row")
+            artwork_url = "/admin/orders/" + matched[0]["id"] + "/artwork"
+            status, mime, data = admin.binary(artwork_url)
+            expect(status, 200, "authorized artwork retrieval")
+            if mime != "image/png" or not data.startswith(base64.b64decode("iVBORw0KGgo=")):
+                raise AssertionError("Admin artwork must be sanitized PNG")
+            status, _, _ = Client().binary(artwork_url)
+            expect(status, 403, "anonymous artwork retrieval must be forbidden")
+
 
     print("PASS: CSRF, registration, duplicate safety, email verification/replay, auth/roles,")
     print("      real PostgreSQL order, idempotency/conflict, session reset, logout, SMTP capture")
