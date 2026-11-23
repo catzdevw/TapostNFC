@@ -34,6 +34,12 @@ public class ApiExceptionHandler {
     ResponseEntity<Map<String,Object>> malformed(Exception ex,HttpServletRequest req) {
         return ResponseEntity.badRequest().body(body("INVALID_REQUEST","Please review your information.",req));
     }
+    @ExceptionHandler({org.springframework.orm.ObjectOptimisticLockingFailureException.class,
+        jakarta.persistence.OptimisticLockException.class})
+    ResponseEntity<Map<String,Object>> stale(Exception ex,HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(body("STALE_PROFILE","This record changed. Reload and try again.",req));
+    }
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<Map<String,Object>> conflict(DataIntegrityViolationException ex,HttpServletRequest req) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
