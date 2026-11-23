@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
