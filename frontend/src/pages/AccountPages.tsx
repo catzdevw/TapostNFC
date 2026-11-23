@@ -242,11 +242,12 @@ export function AdminDashboard() {
       {busy ? <p className="mt-8" role="status">Loading inquiries…</p> :
       orders?.content.length ? <div className="mt-6 overflow-x-auto rounded-2xl border border-neutral-200">
         <table className="min-w-[850px] w-full text-left text-sm"><thead className="bg-neutral-100 text-xs uppercase tracking-wide text-neutral-600">
-          <tr>{['Reference','Customer','Product','Qty','Status','Submitted'].map(h=><th key={h} scope="col" className="px-5 py-4">{h}</th>)}</tr></thead>
+          <tr>{['Reference','Customer','Product','Qty','Status','Artwork','Submitted'].map(h=><th key={h} scope="col" className="px-5 py-4">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-neutral-200">{orders.content.map(order=><tr key={order.reference}>
             <td className="px-5 py-4 font-semibold">{order.reference}</td><td className="px-5 py-4">{order.customerName}<div className="text-neutral-500">{order.email}</div></td>
             <td className="px-5 py-4">{order.productCode}</td><td className="px-5 py-4">{order.quantity}</td>
             <td className="px-5 py-4">{order.fulfillmentStatus}<div className="text-neutral-500">{order.paymentStatus}</div></td>
+            <td className="px-5 py-4">{order.hasArtwork ? <a href={"/api/v1/admin/orders/" + order.id + "/artwork"} target="_blank" rel="noopener noreferrer" className="font-medium underline">View image</a> : <span className="text-neutral-400">None</span>}</td>
             <td className="px-5 py-4">{new Date(order.createdAt).toLocaleDateString()}</td>
           </tr>)}</tbody></table></div>
         : <div className="mt-6 rounded-2xl border border-neutral-200 p-8 text-sm text-neutral-600">No inquiries have been received yet.</div>}
