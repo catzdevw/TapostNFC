@@ -20,6 +20,9 @@ public class AdminProvisioner {
             String normalized=email.trim().toLowerCase(Locale.ROOT);
             UserAccount user=users.findByEmail(normalized).orElseGet(() ->
                 new UserAccount(normalized,"TAPOST Administrator",encoder.encode(secret)));
+            if (!user.getRole().equals("ADMIN") && users.existsByEmail(normalized))
+                throw new IllegalStateException("Refusing to promote an existing non-admin account.");
+            user.setPasswordHash(encoder.encode(secret));
             user.grantAdmin();
             users.saveAndFlush(user);
             // Do not log email or password.
