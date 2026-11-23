@@ -1,0 +1,121 @@
+name: TAPOST Phase 1 End-to-End
+on:
+  push:
+    branches: [feat/tapost-002-public-auth]
+  pull_request:
+    branches: [feat/tapost-001-foundation, main]
+concurrency:
+  group: tapost-phase1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  phase1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tapost_ci
+          POSTGRES_USER: tapost_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}-postgres-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tapost_ci -d tapost_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_NAME: tapost_ci
+      DB_USERNAME: tapost_ci
+      DB_PASSWORD: ${{ github.run_id }}-postgres-ci-only
+      SESSION_COOKIE_SECURE: 'false'
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
+      TAPOST_MAIL_FROM: no-reply@localhost.invalid
+      TAPOST_PUBLIC_BASE_URL: http://127.0.0.1:5173
+      TAPOST_RATE_LIMIT_PEPPER: ${{ github.run_id }}-ci-hmac-only
+      TAPOST_ADMIN_PROVISION_EMAIL: ci-admin@tapost.invalid
+      TAPOST_ADMIN_PROVISION_PASSWORD: ${{ github.run_id }}-ci-admin-only
+      TAPOST_S3_ENABLED: 'true'
+      TAPOST_S3_ENDPOINT: http://localhost:9000
+      TAPOST_S3_ACCESS_KEY: ci-artwork
+      TAPOST_S3_SECRET_KEY: ${{ github.run_id }}-minio-ci-only
+      TAPOST_S3_BUCKET: tapost-artwork
+      TAPOST_S3_CREATE_BUCKET: 'true'
+      TEST_ARTWORK: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start isolated S3-compatible MinIO
+        shell: bash
+        run: |
+          docker run --rm -d --name tapost-minio -p 9000:9000 \
+            -e MINIO_ROOT_USER="$TAPOST_S3_ACCESS_KEY" \
+            -e MINIO_ROOT_PASSWORD="$TAPOST_S3_SECRET_KEY" \
+            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data
+          for i in {1..35}; do
+            if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:9000/minio/health/live
+      - name: Verify backend compile, security and PostgreSQL Flyway
+        working-directory: backend
+        run: mvn -B verify
+      - name: Validate locked frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Provision admin through restricted CLI profile
+        shell: bash
+        run: |
+          SPRING_PROFILES_ACTIVE=provision-admin \
+            java -jar backend/target/tapost-backend-0.2.0-SNAPSHOT.jar \
+              --spring.main.web-application-type=none
+      - name: Verify true HTTP, SMTP, CSRF, session and inquiry flows
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            kill "${VITE_PID:-}" "${BACKEND_PID:-}" 2>/dev/null || true
+            docker logs tapost-minio --tail 80 || true
+          }
+          trap cleanup EXIT
+          java -jar backend/target/tapost-backend-0.2.0-SNAPSHOT.jar >/tmp/tapost-phase1-backend.log 2>&1 &
+          BACKEND_PID=$!
+          (cd frontend && npm run dev -- --host 127.0.0.1) >/tmp/tapost-phase1-vite.log 2>&1 &
+          VITE_PID=$!
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:5173/api/v1/system/ping >/dev/null; then break; fi
+            if ! kill -0 "$BACKEND_PID" 2>/dev/null; then cat /tmp/tapost-phase1-backend.log; exit 1; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:5173/api/v1/system/ping
+          python3 scripts/smoke_phase1.py || {
+            echo "----- backend log tail -----"
+            tail -n 220 /tmp/tapost-phase1-backend.log
+            echo "----- vite log tail -----"
+            tail -n 50 /tmp/tapost-phase1-vite.log
+            exit 1
+          }
