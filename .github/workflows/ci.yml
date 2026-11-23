@@ -29,7 +29,7 @@ jobs:
         env:
           POSTGRES_DB: tapost_ci
           POSTGRES_USER: tapost_ci
-          POSTGRES_PASSWORD: ci-ephemeral-not-a-production-secret
+          POSTGRES_PASSWORD: ${{ github.run_id }}-postgres-ci
         ports:
           - 5432:5432
         options: >-
@@ -42,7 +42,7 @@ jobs:
       DB_PORT: '5432'
       DB_NAME: tapost_ci
       DB_USERNAME: tapost_ci
-      DB_PASSWORD: ci-ephemeral-not-a-production-secret
+      DB_PASSWORD: ${{ github.run_id }}-postgres-ci
       SESSION_COOKIE_SECURE: 'false'
     steps:
       - uses: actions/checkout@v4
