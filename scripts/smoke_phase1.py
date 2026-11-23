@@ -47,6 +47,14 @@ class Client:
                 decoded = {"error": body[:500].decode(errors="replace")}
             return ex.code, decoded
 
+    def binary(self, path):
+        req = request.Request(API + path, method="GET")
+        try:
+            with self.opener.open(req, timeout=15) as response:
+                return response.status, response.headers.get_content_type(), response.read()
+        except error.HTTPError as ex:
+            return ex.code, ex.headers.get_content_type(), ex.read()
+
     def multipart(self, path, fields, filename, file_bytes, key):
         status, csrf_data = self.call("/auth/csrf")
         expect(status, 200, "csrf multipart")
@@ -165,12 +173,14 @@ def main():
     status, _ = browser.call("/orders", different, key=key)
     expect(status, 409, "idempotency key conflict")
 
+    artwork_reference = None
     if os.environ.get("TEST_ARTWORK") == "true":
         # Validated against Java 21 ImageIO: 1x1 RGBA PNG with correct CRCs.
         image = base64.b64decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==")
         status, uploaded = browser.multipart("/orders", order, "sample.png", image, str(uuid.uuid4()))
         expect(status, 201, f"private artwork upload {uploaded}")
+        artwork_reference = uploaded["reference"]
         status, rejected = browser.multipart(
             "/orders", order, "broken.png", base64.b64decode("iVBORw0KGgo="), str(uuid.uuid4()))
         expect(status, 422, f"corrupted artwork rejected {rejected}")
