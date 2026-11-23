@@ -1,7 +1,21 @@
-# Product baseline
+# TAPOST Phase 1 product boundaries
 
-TAPOST starts as an NFC business-card brand: blank NFC cards are sourced from suppliers and programmed manually using NFC Tools. Each card and printed QR code shares **one immutable URL**. Owners eventually edit the profile behind that URL. Manual payment confirmation is the initial business workflow.
+TAPOST begins with NFC business cards purchased blank from suppliers, customized/encoded manually by TAPOST after an inquiry and confirmed order. Each card's NFC URL and printed QR code must match. Actual physical provisioning, profile publishing, payment verification, issuance and card activation are **later phases**.
 
-The system has three experiences within one platform: the public marketing/profile website, authenticated customer portal, and TAPOST operations/admin portal. Admin authorization is enforced on the backend. QA of physical NFC, QR, print and order matching is required before shipment.
+## What customers can do in Phase 1
 
-**TAPOST-001 is infrastructure only.** No payments, profile editor, account claims or production card management are implemented.
+- View public product information, how-it-works steps, FAQ, draft policies and support guidance.
+- Send a real quote inquiry (stored in PostgreSQL) and receive a reference number.
+- Create a customer account and verify the email using a single-use link.
+- Sign in to see account/verification status and sign out.
+- Request and consume a password-reset link.
+
+The dashboard does not fabricate owned cards, editable profiles or sales analytics. Order inquiries are not payments or confirmed purchases. No physical stock, shipping rate, price, production finish or contact address is implied as guaranteed.
+
+## What administrators can do
+
+Only separately provisioned administrators may sign in to the administrator portal to read incoming inquiries and retrieve privately stored artwork when enabled. No order modifications, payment decisions or fulfillment workflows are implemented yet.
+
+## Publication tasks before taking payments
+
+Business owner must approve company identity, contact address, support channel, price/quote policy, delivery regions, refunds, official privacy/terms, retention and deletion policy, permanent card domain, and support continuity terms. The policy pages explicitly say draft; no fabricated legal approval is implied.
