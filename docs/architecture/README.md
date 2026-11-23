@@ -28,3 +28,9 @@ Reserved `/t/{publicToken}` URLs are not activated yet. A public token will iden
 Rate-limit identity keys are HMAC-hashed with `TAPOST_RATE_LIMIT_PEPPER` and persisted in PostgreSQL. The pepper must be stable and secret across production instances. Configure trusted reverse-proxy handling and edge rate limiting before production. Enable artwork storage only when the private bucket, network policies and backups are configured; S3Mock is test-only.
 
 Before public launch, implement a retention/deletion policy for old tokens, rate-limit events, and artwork; verify an SMTP sending domain; security-review the site policies and session deployment; and test cross-instance session revocation and concurrency.
+
+## TAPOST-003 stable profile identity
+
+Flyway V4 introduces `profiles`, `profile_links` and `profile_assets`; it preserves V1–V3 and the order-bound `assets` table. One `profiles.owner_user_id` is unique per customer; links belong to a profile and have a stable stored display order. Fields have separate publication flags and the backend produces dedicated private and public DTOs.
+
+A future NFC card must associate its immutable public token with `profiles.id`, **not with mutable profiles.slug**. Profile media uses non-guessable object keys and is proxied by the backend after publication or owner authorization. See [profile design](../profiles/README.md).

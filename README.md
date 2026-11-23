@@ -55,3 +55,11 @@ All state-changing API requests require a session-based CSRF token. Customers ar
 Production launch requires owner-approved privacy/terms policies, verified support contact and domain ownership, a real **private S3-compatible storage account**, managed secrets, secure SMTP, monitoring, backups, and the unresolved GitGuardian incident's disposition. See the [operations guide](docs/operations/README.md).
 
 Do **not** merge the Phase 1 PR automatically; it targets `feat/tapost-001-foundation` while PR #1 remains unmerged.
+
+## TAPOST-003 — Customer digital profiles (draft PR)
+
+The Phase 2 branch implements one owner-scoped PostgreSQL profile per customer, explicit Save/Preview/Publish/Unpublish, a public `/p/{slug}` experience, visible-only contact links and vCard downloads, and separate private profile avatar storage. The digital profile editor lives at `/dashboard/profile` and the private preview at `/dashboard/profile/preview`.
+
+Existing Phase 1 functions and the permanent future NFC card route `/t/{publicToken}` remain intact. **Physical NFC card activation/assignment is not implemented.** Profile UUIDs remain stable when a public slug changes.
+
+See [profile implementation and security design](docs/profiles/README.md). **Social crawler Open Graph rendering is an explicitly unfinished production release blocker.** Keep the stacked PR unmerged until reviewed and CI/e2e checks are green.
