@@ -51,7 +51,7 @@ tapost:
     pepper: ${TAPOST_RATE_LIMIT_PEPPER:}
   assets:
     enabled: ${TAPOST_S3_ENABLED:false}
-    endpoint: ${TAPOST_S3_ENDPOINT:http://localhost:9000}
+    endpoint: ${TAPOST_S3_ENDPOINT:http://localhost:9090}
     access-key: ${TAPOST_S3_ACCESS_KEY:}
     secret-key: ${TAPOST_S3_SECRET_KEY:}
     region: ${TAPOST_S3_REGION:us-east-1}

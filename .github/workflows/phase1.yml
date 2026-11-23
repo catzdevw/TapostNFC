@@ -45,9 +45,9 @@ jobs:
       TAPOST_ADMIN_PROVISION_EMAIL: ci-admin@tapost.invalid
       TAPOST_ADMIN_PROVISION_PASSWORD: ${{ github.run_id }}-ci-admin-only
       TAPOST_S3_ENABLED: 'true'
-      TAPOST_S3_ENDPOINT: http://localhost:9000
+      TAPOST_S3_ENDPOINT: http://localhost:9090
       TAPOST_S3_ACCESS_KEY: ci-artwork
-      TAPOST_S3_SECRET_KEY: ${{ github.run_id }}-minio-ci-only
+      TAPOST_S3_SECRET_KEY: ${{ github.run_id }}-s3mock-ci-only
       TAPOST_S3_BUCKET: tapost-artwork
       TAPOST_S3_CREATE_BUCKET: 'true'
       TEST_ARTWORK: 'true'
@@ -64,18 +64,16 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Start isolated S3-compatible MinIO
+      - name: Start isolated S3-compatible test storage
         shell: bash
         run: |
-          docker run --rm -d --name tapost-minio -p 9000:9000 \
-            -e MINIO_ROOT_USER="$TAPOST_S3_ACCESS_KEY" \
-            -e MINIO_ROOT_PASSWORD="$TAPOST_S3_SECRET_KEY" \
-            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data
-          for i in {1..35}; do
-            if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then break; fi
+          docker run --rm -d --name tapost-s3mock -p 9090:9090 adobe/s3mock:4.10.0
+          for i in {1..50}; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9090/ || true)
+            if [ "$code" != "000" ]; then break; fi
             sleep 2
           done
-          curl -fsS http://127.0.0.1:9000/minio/health/live
+          test "$code" != "000"
       - name: Verify backend compile, security and PostgreSQL Flyway
         working-directory: backend
         run: mvn -B verify
@@ -99,7 +97,7 @@ jobs:
           set -euo pipefail
           cleanup() {
             kill "${VITE_PID:-}" "${BACKEND_PID:-}" 2>/dev/null || true
-            docker logs tapost-minio --tail 80 || true
+            docker logs tapost-s3mock --tail 80 || true
           }
           trap cleanup EXIT
           java -jar backend/target/tapost-backend-0.2.0-SNAPSHOT.jar >/tmp/tapost-phase1-backend.log 2>&1 &

@@ -21,18 +21,15 @@ services:
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
-  minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-    command: server /data --console-address ":9001"
+  s3mock:
+    image: adobe/s3mock:4.10.0
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
     ports:
-      - "127.0.0.1:9000:9000"
-      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:9090:9090"
     volumes:
-      - minio_data:/data
+      - s3mock_data:/s3mockroot
 volumes:
   postgres_data:
-  minio_data:
+  s3mock_data:
