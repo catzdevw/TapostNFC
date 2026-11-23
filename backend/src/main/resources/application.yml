@@ -11,6 +11,21 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  session:
+    jdbc:
+      initialize-schema: never
+    timeout: 12h
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
 server:
   servlet:
     session:
@@ -26,3 +41,11 @@ management:
   endpoint:
     health:
       show-details: never
+tapost:
+  public-base-url: ${TAPOST_PUBLIC_BASE_URL:http://localhost:5173}
+  mail-from: ${TAPOST_MAIL_FROM:no-reply@localhost.invalid}
+  token:
+    verification-hours: ${TAPOST_VERIFY_HOURS:24}
+    reset-minutes: ${TAPOST_RESET_MINUTES:30}
+  rate-limit:
+    pepper: ${TAPOST_RATE_LIMIT_PEPPER:}
