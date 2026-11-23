@@ -1,0 +1,141 @@
+name: TAPOST Phase 1 End-to-End
+on:
+  push:
+    branches: [feat/tapost-002-public-auth]
+  pull_request:
+    branches: [feat/tapost-001-foundation, main]
+concurrency:
+  group: tapost-phase1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  phase1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: tapost_ci
+          POSTGRES_USER: tapost_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}-postgres-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tapost_ci -d tapost_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      DB_HOST: localhost
+      DB_PORT: '5432'
+      DB_NAME: tapost_ci
+      DB_USERNAME: tapost_ci
+      DB_PASSWORD: ${{ github.run_id }}-postgres-ci-only
+      SESSION_COOKIE_SECURE: 'false'
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
+      TAPOST_MAIL_FROM: no-reply@localhost.invalid
+      TAPOST_PUBLIC_BASE_URL: http://127.0.0.1:5173
+      TAPOST_RATE_LIMIT_PEPPER: ${{ github.run_id }}-ci-hmac-only
+      TAPOST_ADMIN_PROVISION_EMAIL: ci-admin@tapost.invalid
+      TAPOST_ADMIN_PROVISION_PASSWORD: ${{ github.run_id }}-ci-admin-only
+      TAPOST_S3_ENABLED: 'true'
+      TAPOST_S3_ENDPOINT: http://localhost:9090
+      TAPOST_S3_ACCESS_KEY: ci-artwork
+      TAPOST_S3_SECRET_KEY: ${{ github.run_id }}-s3mock-ci-only
+      TAPOST_S3_BUCKET: tapost-artwork
+      TAPOST_S3_CREATE_BUCKET: 'true'
+      TEST_ARTWORK: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start isolated S3-compatible test storage
+        shell: bash
+        run: |
+          docker run --rm -d --name tapost-s3mock -p 9090:9090 adobe/s3mock:4.10.0
+          for i in {1..50}; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9090/ || true)
+            if [ "$code" != "000" ]; then break; fi
+            sleep 2
+          done
+          test "$code" != "000"
+      - name: Verify backend compile, security and PostgreSQL Flyway
+        working-directory: backend
+        run: mvn -B verify
+      - name: Validate locked frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Provision admin through restricted CLI profile
+        shell: bash
+        run: |
+          SPRING_PROFILES_ACTIVE=provision-admin \
+            java -jar backend/target/tapost-backend-0.2.0-SNAPSHOT.jar \
+              --spring.main.web-application-type=none
+      - name: Verify true HTTP, SMTP, CSRF, session and inquiry flows
+        shell: bash
+        run: |
+          set -euo pipefail
+          cleanup() {
+            kill "${VITE_PID:-}" "${BACKEND_PID:-}" 2>/dev/null || true
+            docker logs tapost-s3mock --tail 80 || true
+          }
+          trap cleanup EXIT
+          java -jar backend/target/tapost-backend-0.2.0-SNAPSHOT.jar >/tmp/tapost-phase1-backend.log 2>&1 &
+          BACKEND_PID=$!
+          (cd frontend && npm run dev -- --host 127.0.0.1) >/tmp/tapost-phase1-vite.log 2>&1 &
+          VITE_PID=$!
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:5173/api/v1/system/ping >/dev/null; then break; fi
+            if ! kill -0 "$BACKEND_PID" 2>/dev/null; then cat /tmp/tapost-phase1-backend.log; exit 1; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:5173/api/v1/system/ping
+          python3 scripts/smoke_phase1.py || {
+            echo "----- backend log tail -----"
+            tail -n 220 /tmp/tapost-phase1-backend.log
+            echo "----- vite log tail -----"
+            tail -n 50 /tmp/tapost-phase1-vite.log
+            exit 1
+          }
+          CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+          if [ -n "$CHROME" ]; then
+            mkdir -p screenshots-ci
+            "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=3000 --window-size=1440,900 --screenshot=screenshots-ci/home-desktop.png http://127.0.0.1:5173/ >/tmp/chrome-home.log 2>&1
+            "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=3000 --window-size=390,844 --screenshot=screenshots-ci/home-mobile.png http://127.0.0.1:5173/ >/tmp/chrome-mobile.log 2>&1
+            "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=3000 --window-size=1280,900 --screenshot=screenshots-ci/order-desktop.png http://127.0.0.1:5173/order >/tmp/chrome-order.log 2>&1
+            "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=3000 --window-size=390,844 --screenshot=screenshots-ci/register-mobile.png http://127.0.0.1:5173/register >/tmp/chrome-register.log 2>&1
+            "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=3000 --window-size=768,1024 --screenshot=screenshots-ci/products-tablet.png http://127.0.0.1:5173/products >/tmp/chrome-products.log 2>&1
+            "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=3000 --window-size=320,768 --screenshot=screenshots-ci/home-small-mobile.png http://127.0.0.1:5173/ >/tmp/chrome-home-small.log 2>&1
+            test -s screenshots-ci/home-desktop.png
+            test -s screenshots-ci/home-mobile.png
+            echo "PASS: browser-rendered desktop, mobile and tablet screenshots"
+          else
+            echo "WARNING: Chrome binary unavailable; no screenshots captured on runner"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tapost-phase1-screenshots
+          path: screenshots-ci/
+          if-no-files-found: warn
+          retention-days: 7

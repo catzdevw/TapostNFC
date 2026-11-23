@@ -1,7 +1,30 @@
-# TAPOST modular monolith
+# TAPOST application architecture
 
-A single Spring Boot service rooted at `ph.tapost`, organized into separate `accounts`, `profiles`, `cards`, `inventory`, `orders`, `media`, `audit` and `common` packages. Future features use Controller → Service → Repository layering, DTOs and backend-enforced ownership rules. React uses public, customer and admin route namespaces. Route placeholders are not authentication.
+TAPOST is a modular monolith: a single Spring Boot API with focused packages for accounts, orders, media, cards, inventory, profiles, audit and shared infrastructure. Controllers validate requests, services enforce business rules, and repositories persist state.
 
-PostgreSQL schemas are owned by Flyway; `ddl-auto=validate` avoids production schema mutations on startup.
+## Frontend
 
-The NFC public route `/t/{publicToken}` must be permanent for the physical card's lifetime and resolve to a mutable profile link. Public tokens must be unpredictable (>=96 cryptographic random bits), while activation tokens are **separate, private, expiring, single-use credentials**. Scanning an NFC tag never proves account ownership. Resolve domain ownership and URL continuity before shipping physical cards.
+React Router separates public pages (`/`, `/products`, `/how-it-works`, `/faq`, `/order`, policy/support pages), account workflows (`/register`, `/login`, `/verify-email`, password recovery), customer `/dashboard`, and administrator `/admin`. Each sensitive screen consults `GET /api/v1/auth/me`, but **frontend route checks are only convenience**: authorization is enforced on the backend.
+
+The Vite proxy forwards `/api/*` to Spring Boot on localhost:8080. Production should place frontend and backend under one HTTPS origin. Session state is in PostgreSQL via Spring Session JDBC; there is no JWT/local-storage credential.
+
+## Backend and data
+
+- `accounts`: normalized unique users, role/status, BCrypt password hashes, verification and reset tokens (SHA-256 stored in database), SMTP delivery, dedicated restricted admin provisioning
+- `orders`: public quote inquiry, permanent public reference (not a secret), payload-fingerprint idempotency, initially `PENDING_REVIEW`/`UNPAID`, administrator read-only inquiries
+- `media`: bounded image signature/decoding check, metadata-stripping PNG conversion, private S3-compatible object storage and authorized asset retrieval
+- `common.security`: deny-by-default Spring Security filter, HttpOnly session security context, CSRF and transactional PostgreSQL-backed rate events
+- `common.web`: predictable validation/error envelope
+- Flyway: V1 infrastructure metadata, V2 users/tokens/orders/order items/audits/rate limits/Spring Session, V3 artwork metadata; Hibernate `ddl-auto=validate`
+
+For lost password recovery, all sessions associated with the user are invalidated in `SPRING_SESSION`. Sensitive token links are never included in application logs and are removed from the browser address bar on render.
+
+## Coming later
+
+Reserved `/t/{publicToken}` URLs are not activated yet. A public token will identify a physical card but **never establish card ownership**. Card linking requires a separate one-time private activation invitation. Full inventory, payment confirmation, profile publishing and fulfillment are deliberately outside Phase 1.
+
+## Deployment/operations constraints
+
+Rate-limit identity keys are HMAC-hashed with `TAPOST_RATE_LIMIT_PEPPER` and persisted in PostgreSQL. The pepper must be stable and secret across production instances. Configure trusted reverse-proxy handling and edge rate limiting before production. Enable artwork storage only when the private bucket, network policies and backups are configured; S3Mock is test-only.
+
+Before public launch, implement a retention/deletion policy for old tokens, rate-limit events, and artwork; verify an SMTP sending domain; security-review the site policies and session deployment; and test cross-instance session revocation and concurrency.

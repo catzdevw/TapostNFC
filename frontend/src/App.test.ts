@@ -2,35 +2,39 @@ import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext'
 import App from './App'
 
-function renderAt(path: string): string {
-  return renderToStaticMarkup(createElement(
-    MemoryRouter,
-    { initialEntries: [path] },
-    createElement(App),
-  ))
+function renderAt(path:string):string {
+  return renderToStaticMarkup(createElement(MemoryRouter,
+    {initialEntries:[path]},createElement(AuthProvider,null,createElement(App))))
 }
-
-describe('TAPOST Phase 0 navigation', () => {
-  it('renders the public landing page at the root route', () => {
-    const page = renderAt('/')
+describe('TAPOST Phase 1 navigation',()=>{
+  it('renders the full public home with useful CTAs',()=>{
+    const page=renderAt('/')
     expect(page).toContain('One card.')
     expect(page).toContain('Every connection.')
+    expect(page).toContain('/products')
+    expect(page).toContain('/order')
   })
-
-  it('reserves NFC card routes without claiming to activate cards', () => {
-    const page = renderAt('/t/aPublicToken')
-    expect(page).toContain('Digital identity')
-    expect(page).toContain('not implemented in Phase 0')
+  it('renders products, process and information pages',()=>{
+    expect(renderAt('/products')).toContain('Request a Quote')
+    expect(renderAt('/how-it-works')).toContain('Activate ownership')
+    expect(renderAt('/faq')).toContain('What is an NFC card?')
+    expect(renderAt('/privacy')).toContain('owner/legal approval required')
+    expect(renderAt('/terms')).toContain('Inquiries are not purchases')
   })
-
-  it('shows separate customer and admin portal placeholders', () => {
-    expect(renderAt('/dashboard')).toContain('Customer portal')
-    expect(renderAt('/admin')).toContain('Admin portal')
+  it('provides real form routes',()=>{
+    expect(renderAt('/order')).toContain('Submit order inquiry')
+    expect(renderAt('/register')).toContain('Create your TAPOST account')
+    expect(renderAt('/login')).toContain('Sign in')
+    expect(renderAt('/forgot-password')).toContain('Send reset instructions')
   })
-
-  it('shows a missing-page state for unknown URLs', () => {
-    expect(renderAt('/missing')).toContain('Page not found')
+  it('reserves card URLs without pretending activation exists',()=>{
+    expect(renderAt('/t/aPublicToken')).toContain('not yet active')
+  })
+  it('denies dashboard rendering until an authenticated session loads',()=>{
+    expect(renderAt('/dashboard')).toContain('Checking your session')
+    expect(renderAt('/admin')).toContain('Checking your session')
   })
 })

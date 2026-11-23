@@ -1,60 +1,57 @@
-# TAPOST — NFC-connected identities
+# TAPOST — One card. Every connection.
 
-TAPOST connects physical NFC cards and matching QR codes to **one permanent public URL**. An authorized customer can later change the linked digital profile without reprogramming the card.
+A greenfield NFC business-card platform. Physical NFC cards and their QR codes will ultimately resolve through **one permanent TAPOST URL**; profile editing and card activation belong to later releases.
 
-> **Status:** TAPOST-001 foundation validation in progress. The customer portal, admin operations, card activation, payments and actual digital profiles are **not implemented** yet.
+## Project status
 
-## Documentation
+- **Phase 0:** React 19 + TypeScript + Vite 7 + Tailwind CSS 4; Java 21 + Spring Boot 4.2; PostgreSQL 17 and Flyway.
+- **TAPOST-002 (Phase 1 PR):** public website, quote inquiries persisted in PostgreSQL, secure customer accounts, captured SMTP verification and recovery, session-based login/logout, protected customer and admin portals, and optional private artwork storage.
+- **Not implemented:** real card activation or assignment, editable public digital profiles, payments/fulfillment, or NFC writing automation.
 
-- [Complete TAPOST system flow and diagrams](docs/SYSTEM_FLOW.md)
-- [System architecture](docs/architecture/README.md)
-- [API conventions](docs/api/README.md)
-- [Product baseline](docs/product/README.md)
-- [Developer setup, Windows instructions, CI smoke tests and security incident](docs/operations/README.md)
+See [TAPOST system flow](docs/SYSTEM_FLOW.md), [API contract](docs/api/README.md),
+[architecture](docs/architecture/README.md), [operations](docs/operations/README.md),
+and [product boundaries](docs/product/README.md).
 
-## Stack
+## Quick start (local development)
 
-**Frontend:** React 19 + TypeScript + Vite + React Router + Tailwind CSS 4.
-
-**Backend:** Java 21 + Spring Boot 4.2 + Spring Security + Spring Data JPA + Flyway.
-
-**Database:** PostgreSQL 17, with Docker Compose for local development and an ephemeral PostgreSQL service in GitHub Actions.
-
-## Quick start (Bash)
-
-Requires Java 21, Maven 3.9+, Node.js 22+ and Docker Compose. Run from the project root:
+Requires Java 21, Maven 3.9+, Node.js 22+, Docker Compose.
 
 ```bash
 cp .env.example .env
-# Replace example credentials with a unique local password in POSTGRES_PASSWORD and DB_PASSWORD.
-docker compose --env-file .env up -d postgres
+# Change every local password / pepper; keep DB_PASSWORD equal to POSTGRES_PASSWORD.
+docker compose --env-file .env up -d postgres mailpit s3mock
 set -a; source .env; set +a
-cd backend && mvn -B verify && mvn spring-boot:run
+cd backend && mvn spring-boot:run
 ```
 
-In a second terminal from the project root:
+In another terminal:
 
 ```bash
-cd frontend && npm ci && npm run dev
+cd frontend
+npm ci
+npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Verify the backend response at `http://127.0.0.1:8080/api/v1/system/ping` and the frontend-proxied response at `http://127.0.0.1:5173/api/v1/system/ping`. Both should return `{"status":"ok","service":"tapost-backend"}`.
+- Public site: http://localhost:5173
+- Spring API ping: http://localhost:8080/api/v1/system/ping
+- Local mail capture: http://localhost:8025
+- Local S3-compatible test endpoint: http://localhost:9090
 
-See the [operations guide](docs/operations/README.md) for PowerShell setup, failure scenarios, database checks and smoke testing.
+To enable optional artwork storage, set `TAPOST_S3_ENABLED=true`, `TAPOST_S3_CREATE_BUCKET=true`, and configure the S3 endpoint/access/secret/bucket fields in `.env`. **S3Mock is for local/CI testing only**, never for real customer artwork in production.
 
-## Quality gates
+## Tests
 
 ```bash
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 cd backend && mvn -B verify
 ```
 
-Backend integration tests require a running PostgreSQL instance and matching `DB_*` environment variables. `DatabaseMigrationTest` exercises real datasource connectivity, Flyway version 1, and Hibernate schema validation. GitHub Actions runs PostgreSQL and probes a running Spring Boot server directly and through Vite's API proxy.
+The backend integration tests require PostgreSQL running with matching `DB_*` variables. GitHub Actions provides an ephemeral PostgreSQL service. The separate [Phase 1 E2E workflow](.github/workflows/phase1.yml) starts SMTP capture and S3Mock, provisions a test-only admin via a restricted CLI profile, then tests real HTTP/session/account/order flows.
 
-## Security baseline
+## Security and release boundaries
 
-The API denies requests by default except the public health/ping endpoints; CSRF remains enabled. Session cookies are HttpOnly and SameSite=Lax, with `Secure=true` outside local HTTP development. Public NFC links `/t/{publicToken}` do not grant ownership; activation will use different private credentials. See the operations guide for investigation of GitGuardian incident 37217747 (likely a false-positive env-var substitution; scanner disposition not yet confirmed).
+All state-changing API requests require a session-based CSRF token. Customers are registered as `CUSTOMER`, and server-side Spring Security guards administrative endpoints. Passwords use BCrypt; verification/recovery links use hashed expiring single-use tokens. Session cookies are HttpOnly and secure in production; the production deployment must be same-origin and HTTPS.
 
-## Scope and next step
+Production launch requires owner-approved privacy/terms policies, verified support contact and domain ownership, a real **private S3-compatible storage account**, managed secrets, secure SMTP, monitoring, backups, and the unresolved GitGuardian incident's disposition. See the [operations guide](docs/operations/README.md).
 
-The original PRD remains the business baseline, but this repository is a fresh implementation, not an extension of the previous MVP. **Do not start TAPOST-002 until TAPOST-001B CI, database, proxy, and security gates pass and PR #1 is reviewed.**
+Do **not** merge the Phase 1 PR automatically; it targets `feat/tapost-001-foundation` while PR #1 remains unmerged.

@@ -1,0 +1,96 @@
+-- TAPOST Phase 1: PostgreSQL-owned schema; all timestamps are UTC instants (timestamptz).
+CREATE TABLE users (
+  id UUID PRIMARY KEY,
+  email VARCHAR(320) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  display_name VARCHAR(120) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER' CHECK (role IN ('CUSTOMER','ADMIN')),
+  account_status VARCHAR(30) NOT NULL DEFAULT 'PENDING_VERIFICATION'
+    CHECK (account_status IN ('PENDING_VERIFICATION','ACTIVE','SUSPENDED')),
+  email_verified_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  version BIGINT NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX users_email_lower_unique ON users (lower(email));
+
+CREATE TABLE email_tokens (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose VARCHAR(30) NOT NULL CHECK (purpose IN ('VERIFY_EMAIL','RESET_PASSWORD')),
+  token_hash VARCHAR(64) NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ
+);
+CREATE INDEX email_tokens_user_purpose_idx ON email_tokens(user_id, purpose);
+
+CREATE TABLE orders (
+  id UUID PRIMARY KEY,
+  reference VARCHAR(24) NOT NULL UNIQUE,
+  customer_name VARCHAR(120) NOT NULL,
+  email VARCHAR(320) NOT NULL,
+  contact_number VARCHAR(35) NOT NULL,
+  product_code VARCHAR(40) NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 100),
+  customization_preferences VARCHAR(1000) NOT NULL,
+  business_name VARCHAR(140),
+  delivery_details VARCHAR(500) NOT NULL,
+  additional_message VARCHAR(1500),
+  privacy_accepted_at TIMESTAMPTZ NOT NULL,
+  fulfillment_status VARCHAR(30) NOT NULL CHECK (fulfillment_status = 'PENDING_REVIEW'),
+  payment_status VARCHAR(30) NOT NULL CHECK (payment_status = 'UNPAID'),
+  idempotency_key VARCHAR(120) NOT NULL UNIQUE,
+  payload_sha256 VARCHAR(64) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX orders_created_idx ON orders(created_at DESC);
+
+CREATE TABLE order_items (
+  id UUID PRIMARY KEY,
+  order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_code VARCHAR(40) NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 100),
+  unit_price_centavos BIGINT
+);
+CREATE INDEX order_items_order_idx ON order_items(order_id);
+
+CREATE TABLE rate_limit_events (
+  id BIGSERIAL PRIMARY KEY,
+  category VARCHAR(40) NOT NULL,
+  key_hash CHAR(64) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX rate_limit_recent_idx ON rate_limit_events(category,key_hash,created_at);
+
+CREATE TABLE audit_events (
+  id BIGSERIAL PRIMARY KEY,
+  actor_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  event_type VARCHAR(80) NOT NULL,
+  target_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Spring Session JDBC (PostgreSQL schema managed by Flyway, never Boot auto-creation).
+CREATE TABLE SPRING_SESSION (
+  PRIMARY_ID CHAR(36) NOT NULL,
+  SESSION_ID CHAR(36) NOT NULL,
+  CREATION_TIME BIGINT NOT NULL,
+  LAST_ACCESS_TIME BIGINT NOT NULL,
+  MAX_INACTIVE_INTERVAL INT NOT NULL,
+  EXPIRY_TIME BIGINT NOT NULL,
+  PRINCIPAL_NAME VARCHAR(100),
+  CONSTRAINT SPRING_SESSION_PK PRIMARY KEY (PRIMARY_ID)
+);
+CREATE UNIQUE INDEX SPRING_SESSION_IX1 ON SPRING_SESSION (SESSION_ID);
+CREATE INDEX SPRING_SESSION_IX2 ON SPRING_SESSION (EXPIRY_TIME);
+CREATE INDEX SPRING_SESSION_IX3 ON SPRING_SESSION (PRINCIPAL_NAME);
+
+CREATE TABLE SPRING_SESSION_ATTRIBUTES (
+  SESSION_PRIMARY_ID CHAR(36) NOT NULL,
+  ATTRIBUTE_NAME VARCHAR(200) NOT NULL,
+  ATTRIBUTE_BYTES BYTEA NOT NULL,
+  CONSTRAINT SPRING_SESSION_ATTRIBUTES_PK PRIMARY KEY (SESSION_PRIMARY_ID,ATTRIBUTE_NAME),
+  CONSTRAINT SPRING_SESSION_ATTRIBUTES_FK FOREIGN KEY (SESSION_PRIMARY_ID)
+    REFERENCES SPRING_SESSION(PRIMARY_ID) ON DELETE CASCADE
+);

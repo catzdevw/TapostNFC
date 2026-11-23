@@ -15,5 +15,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+  s3mock:
+    image: adobe/s3mock:4.10.0
+    restart: unless-stopped
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - s3mock_data:/s3mockroot
 volumes:
   postgres_data:
+  s3mock_data:
