@@ -90,6 +90,7 @@ async function request<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELE
     throw new ApiError(response.status, payload.code ?? 'REQUEST_FAILED',
       payload.message ?? 'Something went wrong. Please try again.', payload.fieldErrors)
   }
+  if(response.status===204) return undefined as T
   return response.json() as Promise<T>
 }
 
