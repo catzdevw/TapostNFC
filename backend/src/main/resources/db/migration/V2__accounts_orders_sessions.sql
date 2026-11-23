@@ -18,7 +18,7 @@ CREATE TABLE email_tokens (
   id UUID PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   purpose VARCHAR(30) NOT NULL CHECK (purpose IN ('VERIFY_EMAIL','RESET_PASSWORD')),
-  token_hash CHAR(64) NOT NULL UNIQUE,
+  token_hash VARCHAR(64) NOT NULL UNIQUE,
   created_at TIMESTAMPTZ NOT NULL,
   expires_at TIMESTAMPTZ NOT NULL,
   used_at TIMESTAMPTZ
@@ -41,7 +41,7 @@ CREATE TABLE orders (
   fulfillment_status VARCHAR(30) NOT NULL CHECK (fulfillment_status = 'PENDING_REVIEW'),
   payment_status VARCHAR(30) NOT NULL CHECK (payment_status = 'UNPAID'),
   idempotency_key VARCHAR(120) NOT NULL UNIQUE,
-  payload_sha256 CHAR(64) NOT NULL,
+  payload_sha256 VARCHAR(64) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX orders_created_idx ON orders(created_at DESC);

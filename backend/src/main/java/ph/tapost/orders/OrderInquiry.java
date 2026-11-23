@@ -22,7 +22,7 @@ public class OrderInquiry {
     @Column(name="fulfillment_status", nullable=false, length=30) private String fulfillmentStatus = "PENDING_REVIEW";
     @Column(name="payment_status", nullable=false, length=30) private String paymentStatus = "UNPAID";
     @Column(name="idempotency_key", nullable=false, unique=true, length=120) private String idempotencyKey;
-    @Column(name="payload_sha256", nullable=false, columnDefinition="char(64)") private String payloadSha256;
+    @Column(name="payload_sha256", nullable=false, length=64) private String payloadSha256;
     @Column(name="created_at", nullable=false) private Instant createdAt = Instant.now();
     protected OrderInquiry() {}
     public OrderInquiry(String reference, OrderRequest req, String key, String payloadHash) {
