@@ -37,7 +37,14 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 15
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
       DB_HOST: localhost
       DB_PORT: '5432'
       DB_NAME: tapost_ci
