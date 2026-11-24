@@ -189,7 +189,6 @@ export function AdminOrderDetailPage(){
   const [busy,setBusy]=useState(false)
   const [unit,setUnit]=useState(''),[shipping,setShipping]=useState('0'),[adjust,setAdjust]=useState('0')
   const [notes,setNotes]=useState('')
-  const [submission,setSubmission]=useState('')
   const [fundsConfirmed,setFundsConfirmed]=useState(false),[refundConfirmed,setRefundConfirmed]=useState(false)
   const [courier,setCourier]=useState(''),[tracking,setTracking]=useState(''),[shipmentRef,setShipmentRef]=useState('')
   const reload=useCallback(async()=>{
