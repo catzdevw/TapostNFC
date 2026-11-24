@@ -81,7 +81,9 @@ export function LoginPage({ admin=false }: { admin?:boolean }) {
     await state.run(async()=>{
       const user=await api.post<Account>('/auth/login',{email,password,portal:admin?'admin':'customer'})
       clearCsrf();await auth.refresh()
-      navigate(user.role==='ADMIN'?'/admin':'/dashboard',{replace:true})
+      // Invitation remains tab-scoped during sign-in; return to explicit confirmation.
+      const pending=typeof sessionStorage!=='undefined' && !!sessionStorage.getItem('tapost:pending-activation')
+      navigate(user.role==='ADMIN'?'/admin':pending?'/activate':'/dashboard',{replace:true})
     })
   }
   return <AuthFrame title={admin?'Administrator sign in':'Welcome back'} subtitle={admin?'Access to TAPOST operations is restricted to authorized administrators.':'Sign in to your secure customer account.'}>
