@@ -42,3 +42,13 @@ V5 adds `inventory_batches`, `cards`, `card_activations`, `card_qa_events`, `car
 The permanent `/t/{token}` endpoint is server-side with cache disabled. Public resolver reads `cards.profile_id` (immutable UUID), validates card ACTIVE and profile PUBLISHED, then redirects to the current slug. No slug is stored in the NFC card. Audit tables retain actor, state change and relevant QA result without the private invitation secret. Hashed token comparison, expiry, recipient verification and serialized database locks guard single-use activation.
 
 This is a **demo-only domain** until TAPOST-005 adds checked payment and fulfillment authorization. The `prod` profile refuses issuance irrespective of the demo flag, and default flags are disabled. See the [physical SOP](../cards/README.md).
+
+## TAPOST-005 finance and delivery module
+
+The existing modular monolith adds `ph.tapost.commerce`: `OrderOperationsService` (transactional lifecycle/finance), `OrderClaimService` (single-use private email-linking), `PaymentProofStorage` (private S3 PNG), `CommercialInventoryService`, `CommercialIssuancePolicy` (independent default-off release gate), controllers and DTOs.
+
+Flyway V7 extends `orders` and creates `order_quotations`, `payment_submissions`, `payment_events`, `order_events`, `order_shipments`, `order_card_allocations`, `order_allocation_events`, `order_claim_tokens`. All financial, quotation and inventory audit events are immutable by PostgreSQL triggers; payments are never hard-deleted. The linked customer UUID remains independent from the anonymous order's stored email.
+
+The existing `cards.public_token`, `cards.canonical_url`, and stable `profiles.id` contract is preserved. Non-demo inventory uses `inventory_batches.mode='COMMERCIAL'`; demo batches remain `DEMO`. Allocation locks card records with `FOR UPDATE SKIP LOCKED` and enforces one active order/card through a partial unique index. Physical production, QR/NFC QA and activation remain TAPOST-004 processes but require the independent commercial policy, verified payment and shipment/owner binding.
+
+Production cannot infer approval from a CI result, a receipt screenshot or a customer POST request. Software verifies only that an authorized administrator attested external funds; operators must check the actual provider. See [commerce SOP](../commerce/README.md).

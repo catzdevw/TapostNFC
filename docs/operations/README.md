@@ -159,3 +159,22 @@ $env:TAPOST_CARD_INVITATION_HOURS = '48'
 Run Java backend and Vite from the project root in their usual terminals, ensuring the server process inherits the environment variables. Use **only** demonstration cards. Do not set these flags on production servers.
 
 See [NFC provisioning SOP](../cards/README.md) for physical writing/readback, URL byte budget, QR printing, status transitions and the future deployment gate.
+
+## TAPOST-005 environment and operator verification
+
+The environment variables below must be configured explicitly. The defaults leave payment instructions unavailable and **all commercial issuance gates disabled**:
+
+```powershell
+# Set to ACTUAL approved business instructions only, not placeholder account numbers.
+$env:TAPOST_PAYMENTS_METHODS = 'BANK_TRANSFER,GCASH,MAYA'
+$env:TAPOST_PAYMENT_INSTRUCTIONS = '<approved operator instructions>'
+# DO NOT enable without written verification of all prerequisites.
+$env:TAPOST_COMMERCE_ENABLED = 'false'
+$env:TAPOST_DOMAIN_APPROVED = 'false'
+$env:TAPOST_OPERATIONS_APPROVED = 'false'
+$env:TAPOST_VERIFIED_CARD_ORIGIN = ''
+```
+
+Run PostgreSQL, private S3-compatible storage and SMTP as in the Phase 1 instructions. Test `GET /api/v1/admin/dashboard` as ADMIN and `GET /api/v1/me/orders` as CUSTOMER. Use the manual payment SOP before any real-money operation. CI sets its own ephemeral test-only simulated approvals, fake contact references and fake shipment metadata, **not verified business credentials or real delivery records**.
+
+Production release requires a real permanent HTTPS domain, verified payment instructions/destination, independently reconciled bank deposits, reliable SMTP, physical NFC and printed QR verification on real devices, approved policy/support terms, data retention and backup/restore, card supplier/delivery confirmation, and incident response. See [production launch checklist](../commerce/README.md). The historical GitGuardian incident remains pending formal disposition.

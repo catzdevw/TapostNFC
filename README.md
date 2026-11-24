@@ -71,3 +71,9 @@ A permanent NFC card URL `/t/{publicToken}` is now a **backend resolver**. Demo-
 `TAPOST_CARD_DEMO_ENABLED=false` is the default. Live commercial issuance is **not available**, and is disallowed entirely in Spring's `prod` profile until TAPOST-005 implements real payment/fulfillment gates. For local testing, set `TAPOST_CARD_DEMO_ENABLED=true`, `TAPOST_CARD_BASE_URL=http://127.0.0.1:5173` and use only demo cards. The issued URL and token cannot be mutated, even after profile slug changes. The `/t/` route must proxy to Spring Boot in production, not a React placeholder.
 
 Full physical workflow and launch blockers: [NFC card SOP](docs/cards/README.md), [API details](docs/api/README.md), [architecture](docs/architecture/README.md) and [operations](docs/operations/README.md). Manual NTAG213 readback, printed QR scanning and a verified owned HTTPS domain **remain to be tested and approved**, as do physical fulfillment/payment and production deployment.
+
+## TAPOST-005 — Admin payments and fulfillment (draft PR)
+
+Commercial operations are implemented as a separate manually verified flow. Administrators can review real inquiries, version quotations in integer centavos, approve a quote, independently verify customer payment claims, allocate a paid order to non-demo NFC inventory, track physical NFC/QR QA, and record shipment/delivery. Customers can explicitly link guest orders by verified email token and track their own orders at `/dashboard/orders`.
+
+**Production commercial issuance remains disabled by default** until distinct verified-domain, business and operational approval gates are set. Automated CI payment checks are simulated; they are not evidence of actual funds or physical cards. See the [TAPOST-005 manual payment and fulfillment SOP](docs/commerce/README.md).

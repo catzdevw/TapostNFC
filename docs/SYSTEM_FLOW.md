@@ -235,3 +235,32 @@ flowchart TD
 ```
 
 Physical card token is a public locator, never an ownership credential. TAPOST-004 permits **demo** provisioning only; verified payment and shipping controls belong to TAPOST-005.
+
+## TAPOST-005 manual payment and order fulfillment
+
+```mermaid
+flowchart TD
+  A[Guest creates inquiry] --> B[Admin reviews and versions quotation]
+  B --> C[Admin approves price and emails instructions]
+  C --> D[Verified account claims order with private one-time email token]
+  D --> E[Customer submits payment reference and optional private proof]
+  E --> F{Admin independently verifies bank/provider funds?}
+  F -- No --> G[Reject and allow a new claim]
+  G --> E
+  F -- Yes --> H[Record PAID in append-only ledger]
+  H --> I{Domain, inventory and operational approvals configured?}
+  I -- No --> J[Stop commercial production]
+  I -- Yes --> K[Reserve paid quantity with database row locks]
+  K --> L[Physical printing and NFC encoding]
+  L --> M{Independent NFC and QR QA pass?}
+  M -- No --> N[QA block and rework]
+  N --> L
+  M -- Yes --> O[Ready to ship]
+  O --> P[Admin records actual dispatch]
+  P --> Q[Admin confirms delivery separately]
+  P --> R[Email-bound owner activation invitation]
+  R --> S[Verified owner explicitly activates card]
+  S --> T[Public permanent tap token resolves current published profile]
+```
+
+This chart describes the manually operated business process; CI uses simulated money and shipping states and does not prove real payment, delivery or physical NFC compatibility.
