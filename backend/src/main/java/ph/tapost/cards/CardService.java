@@ -145,12 +145,12 @@ public class CardService {
     @Transactional(readOnly=true)
     public CardDtos.CardDetail detail(String principal,UUID id){
         admin(principal); Row r=find(id,false);
-        var history=db.query("select id,event_type,previous_status,next_status,details,created_at from card_events where card_id=? order by created_at,id",
-            (rs,n)->new CardDtos.Event((UUID)rs.getObject(1),rs.getString(2),rs.getString(3),
-                rs.getString(4),rs.getString(5),rs.getTimestamp(6).toInstant()),id);
-        var qa=db.query("select test_type,passed,observed_url,tested_at from card_qa_events where card_id=? order by tested_at,id",
-            (rs,n)->new CardDtos.QaEvent(rs.getString(1),rs.getBoolean(2),
-                rs.getBoolean(2)&&r.url.equals(rs.getString(3)),rs.getString(3),rs.getTimestamp(4).toInstant()),id);
+        var history=db.query("select id,actor_user_id,event_type,previous_status,next_status,details,created_at from card_events where card_id=? order by created_at,id",
+            (rs,n)->new CardDtos.Event((UUID)rs.getObject(1),(UUID)rs.getObject(2),rs.getString(3),rs.getString(4),
+                rs.getString(5),rs.getString(6),rs.getTimestamp(7).toInstant()),id);
+        var qa=db.query("select admin_user_id,qa_cycle,test_type,passed,observed_url,tested_at from card_qa_events where card_id=? order by tested_at,id",
+            (rs,n)->new CardDtos.QaEvent((UUID)rs.getObject(1),rs.getInt(2),rs.getString(3),rs.getBoolean(4),
+                rs.getBoolean(4)&&r.url.equals(rs.getString(5)),rs.getString(5),rs.getTimestamp(6).toInstant()),id);
         return new CardDtos.CardDetail(dto(r),history,qa);
     }
     private void validatePaging(int page,int size){

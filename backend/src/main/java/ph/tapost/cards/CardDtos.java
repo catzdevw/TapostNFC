@@ -18,8 +18,8 @@ public final class CardDtos {
     public record Invite(@NotBlank @Email @Size(max=320) String email){}
     public record Activate(@NotBlank String token){}
     public record Disable(@NotBlank @Pattern(regexp="DISABLED|LOST|REPLACED") String status){}
-    public record Event(UUID id,String type,String before,String after,String details,Instant at){}
-    public record QaEvent(String testType,boolean passed,boolean matched,String observedUrl,Instant at){}
+    public record Event(UUID id,UUID actorId,String type,String before,String after,String details,Instant at){}
+    public record QaEvent(UUID adminId,int qaCycle,String testType,boolean passed,boolean matched,String observedUrl,Instant at){}
     public record Card(UUID id,String reference,String batchReference,String chipType,
         String canonicalUrl,String status,boolean demo,UUID orderId,UUID ownerId,
         UUID profileId,Instant createdAt,Instant activatedAt,int qaCycle,long version){}

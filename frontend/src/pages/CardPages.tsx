@@ -178,7 +178,7 @@ export function AdminCardsPage(){
               <button disabled={busy||card.status!=='ENCODED'} className="btn-primary">Record test evidence</button>
             </form>
             <div className="mt-5 divide-y divide-neutral-200 text-xs">{detail.qa.map((qa,i)=><p className="py-3" key={i}>
-              {qa.testType} · {qa.passed&&qa.matched?'MATCH':'FAILED'} · {new Date(qa.at).toLocaleString()}</p>)}</div>
+              {qa.testType} · QA cycle {qa.qaCycle} · Admin {qa.adminId.slice(0,8)} · {qa.passed&&qa.matched?'MATCH':'FAILED'} · {new Date(qa.at).toLocaleString()}</p>)}</div>
           </AdminStep>
           <AdminStep title="5. Issue private email-bound invitation">
             <form onSubmit={e=>{e.preventDefault();void action('/issue-activation',{email:recipient},'Activation invitation sent.')}} className="space-y-4">
@@ -201,7 +201,7 @@ export function AdminCardsPage(){
             <ol className="mt-3 divide-y divide-neutral-200 text-sm">{detail.history.map(e=><li key={e.id} className="py-3">
               <span className="font-semibold">{e.type.replaceAll('_',' ')}</span>
               <span className="ml-3 text-xs text-neutral-500">{new Date(e.at).toLocaleString()}</span>
-              <p className="text-xs text-neutral-600">{e.before??'NEW'} → {e.after??'—'} · {e.details}</p>
+              <p className="text-xs text-neutral-600">{e.before??'NEW'} → {e.after??'—'} · {e.details} · Actor {e.actorId?e.actorId.slice(0,8):'SYSTEM'}</p>
             </li>)}</ol>
           </AdminStep>
         </>}
