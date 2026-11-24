@@ -34,11 +34,11 @@ def find_order(a,reference):
     expect(status,200,"admin search")
     return next(row for row in orders["content"] if row["reference"]==reference)["id"]
 
-def claim_token(email):
+def claim_token(email,reference):
     with request.urlopen(MAILPIT+"/messages",timeout=8) as stream:
         messages=json.load(stream)["messages"]
     for m in messages:
-        if email.lower() not in str(m.get("To","")).lower() or "Link your TAPOST order" not in str(m.get("Subject","")):continue
+        if email.lower() not in str(m.get("To","")).lower() or "Link your TAPOST order "+reference not in str(m.get("Subject","")):continue
         with request.urlopen(MAILPIT+"/message/"+m["ID"],timeout=8) as stream:
             body=json.load(stream)["Text"]
         match=re.search(r"/dashboard/orders\\?claim=([A-Za-z0-9_-]+)",body)
@@ -48,7 +48,7 @@ def claim_token(email):
 def claim(owner,ref,order_id,other=None):
     status,m=owner.call("/me/orders/claim-request",{"reference":ref})
     expect(status,200,"generic claim request")
-    token=claim_token(owner_email)
+    token=claim_token(owner_email,ref)
     if other:
         status,_=other.call("/me/orders/claim",{"token":token})
         expect(status,400,"wrong customer cannot consume order token")

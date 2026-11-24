@@ -1,7 +1,7 @@
 name: TAPOST Phase 1 End-to-End
 on:
   push:
-    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles, feat/tapost-004-nfc-activation]
+    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles, feat/tapost-004-nfc-activation, feat/tapost-005-admin-fulfillment]
   pull_request:
     branches: [feat/tapost-001-foundation, feat/tapost-002-public-auth, main]
 concurrency:
@@ -53,6 +53,13 @@ jobs:
       TEST_ARTWORK: 'true'
       TAPOST_CARD_DEMO_ENABLED: 'true'
       TAPOST_CARD_BASE_URL: http://127.0.0.1:5173
+      # Ephemeral CI-only simulated operator approvals; NEVER a claim of verified ownership.
+      TAPOST_PAYMENTS_METHODS: 'BANK_TRANSFER,GCASH,MAYA'
+      TAPOST_PAYMENT_INSTRUCTIONS: 'CI simulation only - NO REAL MONEY. Verify out-of-band.'
+      TAPOST_COMMERCE_ENABLED: 'true'
+      TAPOST_DOMAIN_APPROVED: 'true'
+      TAPOST_OPERATIONS_APPROVED: 'true'
+      TAPOST_VERIFIED_CARD_ORIGIN: https://cards.tapost-ci.example.org
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -112,7 +119,7 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:5173/api/v1/system/ping
-          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py && python3 scripts/smoke_cards.py || {
+          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py && python3 scripts/smoke_cards.py && python3 scripts/smoke_commerce.py || {
             echo "----- backend log tail -----"
             tail -n 220 /tmp/tapost-phase1-backend.log
             echo "----- vite log tail -----"
