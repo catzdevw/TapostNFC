@@ -244,8 +244,10 @@ export function MyCardsPage(){
         <p className="mt-4 break-all text-sm">{c.canonicalUrl}</p>
         <p className="mt-3 text-xs text-neutral-600">Linked profile ID: {c.profileId}</p>
         {c.activatedAt&&<p className="mt-2 text-xs text-neutral-500">Activated {new Date(c.activatedAt).toLocaleString()}</p>}
+        {c.status==='ACTIVE'&&<img alt={'QR code for '+c.reference} className="mt-4 h-36 w-36 rounded-xl border border-neutral-200 p-2"
+          src={'/api/v1/me/cards/'+c.id+'/qr'}/>}
         <div className="mt-6 flex flex-wrap gap-2">
-          {c.status==='ACTIVE'&&<a href={'/api/v1/me/cards/'+c.id+'/qr'} className="btn-outline">Download QR</a>}
+          {c.status==='ACTIVE'&&<a href={'/api/v1/me/cards/'+c.id+'/qr'} className="btn-outline" download="tapost-card-qr.png">Download QR</a>}
           {c.status==='ACTIVE'&&<button type="button" className="btn-outline" disabled={busy} onClick={()=>void disable(c.id,'LOST')}>Report lost</button>}
           {c.status==='ACTIVE'&&<button type="button" className="btn-outline" disabled={busy} onClick={()=>void disable(c.id,'DISABLED')}>Disable card</button>}
         </div>
