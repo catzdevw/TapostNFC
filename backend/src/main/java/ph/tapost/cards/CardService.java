@@ -270,7 +270,7 @@ public class CardService {
             return new CardDtos.InvitationPreview(card.reference,user.getEmail(),card.status,
                 inv.expiry,profiles.findByOwnerId(user.getId()).isPresent());
         }catch(ApiFailure ex){
-            audit.attempt(inv==null?null:inv.cardId,user.getId(),"PREVIEW_REJECTED");
+            audit.attempt(null,user.getId(),"PREVIEW_REJECTED");
             throw ex;
         }
     }
@@ -295,11 +295,11 @@ public class CardService {
                 "and expires_at>now()",TokenHashes.sha256(token));
             if(used!=1)throw invalidInvitation();
             event(card.id,user.getId(),"CARD_ACTIVATED","ASSIGNED","ACTIVE","Verified recipient confirmed ownership");
-            audit.attempt(card.id,user.getId(),"REDEEMED");
+            db.update("insert into card_activation_attempts(id,card_id,actor_user_id,outcome) values(?,?,?,?)",UUID.randomUUID(),card.id,user.getId(),"REDEEMED");
             return dto(find(card.id,false));
         }catch(ApiFailure ex){
             // Attempt records remain even when a redemption transaction rolls back.
-            audit.attempt(inv==null?null:inv.cardId,user.getId(),"REDEEM_REJECTED");
+            audit.attempt(null,user.getId(),"REDEEM_REJECTED");
             throw ex;
         }
     }
