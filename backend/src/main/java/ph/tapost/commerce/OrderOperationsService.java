@@ -167,7 +167,9 @@ public class OrderOperationsService {
             items=Math.multiplyExact(input.unitCentavos(),o.quantity());
             total=Math.addExact(Math.addExact(items,input.shippingCentavos()),input.adjustmentCentavos());
         }catch(ArithmeticException ex){throw fail(HttpStatus.BAD_REQUEST,"INVALID_AMOUNT","Amount overflow.");}
-        if(total<=0 || total>100_000_000_000L || input.adjustmentCentavos() < -items-input.shippingCentavos())
+        if(total<=0 || total>100_000_000_000L || items>100_000_000_000L ||
+            input.shippingCentavos()>100_000_000_000L ||
+            input.adjustmentCentavos() < -Math.addExact(items,input.shippingCentavos()))
             throw fail(HttpStatus.BAD_REQUEST,"INVALID_AMOUNT","A positive, bounded quotation is required.");
         int next=o.quoteVersion()+1;
         db.update("insert into order_quotations(id,order_id,quotation_version,unit_price_centavos,quantity,items_centavos,"+
@@ -204,13 +206,6 @@ public class OrderOperationsService {
     public CommerceDtos.OrderDetail submitPayment(String principal,UUID id,CommerceDtos.Payment request,MultipartFile proof){
         UUID actor=customer(principal);var o=locked(id);
         if(!actor.equals(o.ownerId()))throw fail(HttpStatus.NOT_FOUND,"ORDER_NOT_FOUND","Order not found.");
-        must(o.fulfillmentStatus().equals("AWAITING_PAYMENT") &&
-            Set.of("UNPAID","REJECTED").contains(o.paymentStatus()) && o.totalCentavos()!=null,
-            "PAYMENT_NOT_ALLOWED","Payment submission is not allowed in this order state.");
-        if(!methods.contains(request.method()))
-            throw fail(HttpStatus.BAD_REQUEST,"PAYMENT_METHOD_UNAVAILABLE","That payment method is not configured.");
-        if(request.amountCentavos()!=o.totalCentavos())
-            throw fail(HttpStatus.BAD_REQUEST,"AMOUNT_MISMATCH","Claimed payment must equal the approved quotation.");
         var prior=db.query("select id,method,payment_reference,claimed_centavos from payment_submissions where idempotency_key=?",
             (rs,n)->new Object[]{(UUID)rs.getObject(1),rs.getString(2),rs.getString(3),rs.getLong(4)},
             request.idempotencyKey());
@@ -221,6 +216,13 @@ public class OrderOperationsService {
                 return detail(principal,id,false);
             throw fail(HttpStatus.CONFLICT,"IDEMPOTENCY_CONFLICT","The payment request key was used for other details.");
         }
+        must(o.fulfillmentStatus().equals("AWAITING_PAYMENT") &&
+            Set.of("UNPAID","REJECTED").contains(o.paymentStatus()) && o.totalCentavos()!=null,
+            "PAYMENT_NOT_ALLOWED","Payment submission is not allowed in this order state.");
+        if(!methods.contains(request.method()))
+            throw fail(HttpStatus.BAD_REQUEST,"PAYMENT_METHOD_UNAVAILABLE","That payment method is not configured.");
+        if(request.amountCentavos()!=o.totalCentavos())
+            throw fail(HttpStatus.BAD_REQUEST,"AMOUNT_MISMATCH","Claimed payment must equal the approved quotation.");
         if(request.reference().strip().length()<4)
             throw fail(HttpStatus.BAD_REQUEST,"INVALID_REFERENCE","A payment reference is required.");
         PaymentProofStorage.Proof uploaded=proofs.save(id,proof);
