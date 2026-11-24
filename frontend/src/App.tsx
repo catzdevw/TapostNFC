@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { FAQPage, HomePage, HowItWorksPage, PolicyPage, ProductsPage, SupportPage } from './pages/PublicPages'
 import { OrderPage } from './pages/OrderPage'
+import { AdminCardsPage, MyCardsPage, ActivatePage } from './pages/CardPages'
 import { ProfileEditor, ProfilePreviewPage, PublicProfilePage } from './pages/ProfilePages'
 import { RegisterPage, LoginPage, VerifyEmailPage, ForgotPasswordPage,
   ResetPasswordPage, ProtectedRoute, CustomerDashboard, AdminDashboard } from './pages/AccountPages'
@@ -9,7 +10,7 @@ import { RegisterPage, LoginPage, VerifyEmailPage, ForgotPasswordPage,
 function ComingSoon({subject}: {subject:string}) {
   return <SiteLayout><div className="container-pad py-24"><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Reserved for a future phase</p>
     <h1 className="mt-5 text-4xl font-semibold tracking-tight">{subject}</h1>
-    <p className="mt-5 max-w-xl text-sm leading-8 text-neutral-600">This feature is planned, but not yet active. No card ownership, public profile or profile editor exists in Phase 1.</p>
+    <p className="mt-5 max-w-xl text-sm leading-8 text-neutral-600">This feature is reserved for future TAPOST development.</p>
   </div></SiteLayout>
 }
 export default function App() {
@@ -32,10 +33,11 @@ export default function App() {
     <Route path="/dashboard/profile" element={<ProtectedRoute role="CUSTOMER"><ProfileEditor/></ProtectedRoute>}/>
     <Route path="/dashboard/profile/preview" element={<ProtectedRoute role="CUSTOMER"><ProfilePreviewPage/></ProtectedRoute>}/>
     <Route path="/p/:slug" element={<PublicProfilePage/>}/>
-    <Route path="/dashboard/cards" element={<ProtectedRoute role="CUSTOMER"><ComingSoon subject="My TAPOST cards"/></ProtectedRoute>}/>
+    <Route path="/dashboard/cards" element={<ProtectedRoute role="CUSTOMER"><MyCardsPage/></ProtectedRoute>}/>
     <Route path="/admin" element={<ProtectedRoute role="ADMIN"><AdminDashboard/></ProtectedRoute>}/>
+    <Route path="/admin/cards" element={<ProtectedRoute role="ADMIN"><AdminCardsPage/></ProtectedRoute>}/>
+    <Route path="/activate" element={<ActivatePage/>}/>
     <Route path="/admin/*" element={<ProtectedRoute role="ADMIN"><ComingSoon subject="Admin operations"/></ProtectedRoute>}/>
-    <Route path="/t/:publicToken" element={<ComingSoon subject="Digital card destination"/>}/>
     <Route path="*" element={<SiteLayout><div className="container-pad py-24"><h1 className="text-5xl font-bold">Page not found</h1><p className="mt-4 text-neutral-600">There’s no page at this URL.</p></div></SiteLayout>}/>
   </Routes>
 }

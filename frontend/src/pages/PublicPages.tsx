@@ -18,8 +18,8 @@ export const faqs = [
   ['Do visitors need the TAPOST app?', 'No dedicated TAPOST mobile app is required. Visitors use their phone browser after tapping or scanning.'],
   ['Can I update my contact details?', 'The planned customer portal will let card owners update public details without reprogramming the card. Profile editing is an upcoming platform phase.'],
   ['What if a phone does not support NFC?', 'A printed QR code provides a scan-based alternative using a phone camera or compatible QR reader.'],
-  ['How is a card activated?', 'Card activation will use an account and a secure private activation invitation. Simply tapping a card will never claim ownership. Activation is coming in a later phase.'],
-  ['What happens if my card is lost?', 'Future card management will include reporting a card as lost and restricting its public destination. Contact TAPOST support for assistance until those features launch.'],
+  ['How is a card activated?', 'Activation uses a verified customer account and a separate, single-use email invitation. Simply tapping or scanning a public card never claims ownership. Physical cards currently run through a test-only provisioning flow.'],
+  ['What happens if my card is lost?', 'Owners can report an activated card lost in their customer dashboard. TAPOST disables its public destination; a replacement needs a new card identity.'],
   ['Are my details visible to everyone?', 'Only the information you choose to publish in a future digital profile should be public. Public profiles are not yet available at this stage.'],
   ['How do I contact support?', 'Use the support page for current information. Verified support contact details will be published once the business owner approves them.'],
 ]

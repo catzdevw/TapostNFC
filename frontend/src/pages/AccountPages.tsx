@@ -209,6 +209,11 @@ export function CustomerDashboard() {
       </section>
       <ProfileSummary/>
     </div>
+    <div className="mt-7 rounded-3xl border border-neutral-200 p-7">
+      <h2 className="text-xl font-semibold">Your NFC cards</h2>
+      <p className="mt-3 text-sm leading-7 text-neutral-600">View activated cards, manage public links and report a lost card. Only email-bound invitations can activate ownership.</p>
+      <Link to="/dashboard/cards" className="btn-primary mt-5">Manage my cards ↗</Link>
+    </div>
   </div></SiteLayout>
 }
 
@@ -232,7 +237,9 @@ export function AdminDashboard() {
       <h1 className="mt-4 text-4xl font-semibold tracking-[-.06em]">TAPOST Administration</h1><p className="mt-3 text-sm text-neutral-600">Signed in as {account?.displayName} ({account?.email})</p></div>
       <button className="btn-outline" onClick={logout}>Sign out</button></div>
     <div className="mt-10 grid gap-4 sm:grid-cols-3">
-      {['Order inquiries — read only','Card inventory — upcoming','Payments and QA — upcoming'].map(label=><div key={label} className="rounded-2xl border border-neutral-200 p-5 text-sm font-medium">{label}</div>)}
+      <Link to="/admin/cards" className="rounded-2xl border border-neutral-200 p-5 text-sm font-semibold hover:bg-neutral-50">NFC card provisioning and QA ↗</Link>
+      <div className="rounded-2xl border border-neutral-200 p-5 text-sm font-medium">Order inquiries · read only</div>
+      <div className="rounded-2xl border border-neutral-200 p-5 text-sm font-medium">Payments and fulfillment · upcoming</div>
     </div>
     <section className="mt-10"><h2 className="text-2xl font-semibold">Incoming inquiries</h2>
       <p className="mt-2 text-sm text-neutral-500">Customer information is private. This view is restricted to administrators.</p>
