@@ -205,6 +205,11 @@ def main():
     with os.fdopen(fd,"w") as handle:
         handle.write(screenshot_info)
 
+    # Reuse existing published/draft fixtures for TAPOST-006 crawler checks.
+    # No additional account registration: avoids shared rate-limit bypass.
+    with open("/tmp/tapost-share-profiles.json","w",encoding="utf-8") as handle:
+        json.dump({"published":slug_changed,"draft":slug_b},handle)
+
     print("PASS TAPOST-003: owner-scoped profile CRUD, draft/privacy projection, unpublished 404")
     print("PASS TAPOST-003: verified publication, immutable ID/slug changes, hidden links and vCard")
     print("PASS TAPOST-003: validation, optimistic concurrency, sanitized private avatar, deletion")

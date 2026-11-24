@@ -21,11 +21,11 @@ public class SecurityConfiguration {
     @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository repository) throws Exception {
         http.securityContext(c -> c.securityContextRepository(repository))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/v1/system/ping", "/actuator/health", "/api/v1/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/system/ping", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness", "/api/v1/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                     "/api/v1/auth/verify-email", "/api/v1/auth/verification/resend",
                     "/api/v1/auth/password/forgot", "/api/v1/auth/password/reset", "/api/v1/orders").permitAll()
-                .requestMatchers(HttpMethod.GET, "/t/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/t/*", "/p/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/profiles/**").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/activations/**").hasRole("CUSTOMER")

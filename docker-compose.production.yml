@@ -1,0 +1,45 @@
+# Production-like topology using external managed PostgreSQL/SMTP/private S3.
+# Requires untracked .env.production AND operator-managed TLS files.
+# No local PostgreSQL, Mailpit or S3Mock is started.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SESSION_COOKIE_SECURE: "true"
+      TAPOST_CARD_DEMO_ENABLED: "false"
+    expose:
+      - "8080"
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+
+  edge:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      TAPOST_PUBLIC_HOST: ${TAPOST_PUBLIC_HOST:?Set the approved hostname}
+      TAPOST_API_UPSTREAM: http://api:8080
+      NGINX_ENVSUBST_FILTER: "^TAPOST_"
+    volumes:
+      - ./secrets/tls:/etc/tapost/tls:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - internal
+    security_opt:
+      - no-new-privileges:true
+networks:
+  internal:
+    driver: bridge

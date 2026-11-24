@@ -21,7 +21,7 @@ For lost password recovery, all sessions associated with the user are invalidate
 
 ## Feature evolution
 
-TAPOST-002 initially reserved the `/t/{publicToken}` route and did not implement card activation. Since then, TAPOST-003 added published profiles, TAPOST-004 added permanent card identity/QR/activation and TAPOST-005 implemented an independently gated commercial order/payment/fulfillment workflow in draft PR #5. A public token is always a lookup URL **and never proof of ownership**; activation requires an email-bound, single-use private invitation. The remaining work concerns real-world infrastructure, domain verification and physical pilot testing, not a missing card service.
+TAPOST-002 initially reserved the `/t/{publicToken}` route and did not implement card activation. Since then, TAPOST-003 added published profiles, TAPOST-004 added permanent card identity/QR/activation and TAPOST-005 implemented the independently gated commercial order/payment/fulfillment workflow, now merged into `main`. A public token is always a lookup URL **and never proof of ownership**; activation requires an email-bound, single-use private invitation. The remaining work concerns real-world infrastructure, domain verification and physical pilot testing, not a missing card service.
 
 ## Deployment/operations constraints
 
@@ -41,7 +41,7 @@ V5 adds `inventory_batches`, `cards`, `card_activations`, `card_qa_events`, `car
 
 The permanent `/t/{token}` endpoint is server-side with cache disabled. Public resolver reads `cards.profile_id` (immutable UUID), validates card ACTIVE and profile PUBLISHED, then redirects to the current slug. No slug is stored in the NFC card. Audit tables retain actor, state change and relevant QA result without the private invitation secret. Hashed token comparison, expiry, recipient verification and serialized database locks guard single-use activation.
 
-TAPOST-004's original card path remains **demo-only**; TAPOST-005 adds a separate, independently gated commercial path in draft PR #5. The `prod` profile refuses demo issuance irrespective of the demo flag. Commercial issuance is also disabled by default and requires distinct business, domain and operational approvals; successful CI alone never authorizes it. See the [physical SOP](../cards/README.md).
+TAPOST-004's original card path remains **demo-only**; TAPOST-005 added a separate, independently gated commercial path on `main`. The `prod` profile refuses demo issuance irrespective of the demo flag. Commercial issuance is also disabled by default and requires distinct business, domain and operational approvals; successful CI alone never authorizes it. See the [physical SOP](../cards/README.md).
 
 ## TAPOST-005 finance and delivery module
 
@@ -52,3 +52,9 @@ Flyway V7 extends `orders` and creates `order_quotations`, `payment_submissions`
 The existing `cards.public_token`, `cards.canonical_url`, and stable `profiles.id` contract is preserved. Non-demo inventory uses `inventory_batches.mode='COMMERCIAL'`; demo batches remain `DEMO`. Allocation locks card records with `FOR UPDATE SKIP LOCKED` and enforces one active order/card through a partial unique index. Physical production, QR/NFC QA and activation remain TAPOST-004 processes but require the independent commercial policy, verified payment and shipment/owner binding.
 
 Production cannot infer approval from a CI result, a receipt screenshot or a customer POST request. Software verifies only that an authorized administrator attested external funds; operators must check the actual provider. See [commerce SOP](../commerce/README.md).
+
+## TAPOST-006 share rendering and production edge (draft PR)
+
+Production Nginx is the single public HTTPS origin. `/api/`, immutable `/t/` and crawler-visible `/p/` bypass the React SPA fallback to Spring Boot. `ProfileShareController` renders only `ProfileService.publicProfile` (already filtered for publication and field visibility), escapes all HTML/attribute content, emits Open Graph and canonical metadata, and returns neutral non-indexable 404 for draft/suspended/missing profiles. Other customer/editor routes remain protected React screens. `RequestCorrelationFilter` emits bounded `X-Request-ID` and an MDC identifier without logging tokens or request bodies.
+
+The `prod` profile uses secure cookies and forwarded-header handling behind an explicit trusted gateway, rejects missing managed provider settings and unsafe origins, and enables readiness/liveness probes. Documentation is in [production deployment](../operations/production-deployment.md) and [backup recovery](../operations/backup-restore.md). **External proof of domain, provider security, monitoring and backup restore is not claimed.**

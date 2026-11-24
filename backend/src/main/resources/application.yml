@@ -2,7 +2,7 @@ spring:
   application:
     name: tapost-backend
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:tapost}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:tapost}?sslmode=${DB_SSL_MODE:disable}
     username: ${DB_USERNAME:tapost}
     password: ${DB_PASSWORD}
   jpa:
@@ -42,6 +42,9 @@ management:
     web:
       exposure:
         include: health,info
+    health:
+      probes:
+        enabled: true
   endpoint:
     health:
       show-details: never
@@ -63,7 +66,7 @@ tapost:
     create-bucket: ${TAPOST_S3_CREATE_BUCKET:false}
 
   cards:
-    # No production issuance until verified-domain ownership and TAPOST-005 payment gates.
+    # Production issuance requires independently approved verified-domain and paid-order gates.
     demo-enabled: ${TAPOST_CARD_DEMO_ENABLED:false}
     public-base-url: ${TAPOST_CARD_BASE_URL:}
     approved-host: ${TAPOST_CARD_APPROVED_HOST:}

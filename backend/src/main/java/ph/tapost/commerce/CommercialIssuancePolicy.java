@@ -1,7 +1,6 @@
 package ph.tapost.commerce;
 
-import java.net.URI;
-import java.util.Locale;
+import ph.tapost.common.security.ProductionRequirements;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -28,21 +27,10 @@ public class CommercialIssuancePolicy {
         if(!enabled || !domainApproved || !operationsApproved)
             throw new ApiFailure(HttpStatus.FORBIDDEN,"COMMERCIAL_ISSUANCE_DISABLED",
                 "Commercial issuance requires separate domain, business and operations approval.");
-        try{
-            URI uri=URI.create(verifiedOrigin);
-            String host=uri.getHost();
-            if(!"https".equalsIgnoreCase(uri.getScheme()) || host==null || host.isBlank()
-                || uri.getRawUserInfo()!=null || uri.getPort()!=-1 || uri.getQuery()!=null || uri.getFragment()!=null
-                || !uri.getPath().isEmpty() && !uri.getPath().equals("/")
-                || host.toLowerCase(Locale.ROOT).equals("localhost")
-                || host.equals("127.0.0.1") || host.endsWith(".invalid")
-                || host.endsWith(".test") || host.endsWith(".example"))
-                throw new IllegalArgumentException();
-            return verifiedOrigin.replaceAll("/+$","");
-        }catch(Exception ex){
+        if(!ProductionRequirements.publicHttpsOrigin(verifiedOrigin))
             throw new ApiFailure(HttpStatus.FORBIDDEN,"CARD_DOMAIN_UNVERIFIED",
                 "A verified permanent HTTPS card origin is required.");
-        }
+        return verifiedOrigin.replaceAll("/+$","");
     }
     public void require(){authorizedOrigin();}
 }

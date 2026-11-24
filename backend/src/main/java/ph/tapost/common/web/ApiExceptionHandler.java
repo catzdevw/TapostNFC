@@ -16,7 +16,8 @@ public class ApiExceptionHandler {
         Map<String,Object> map = new LinkedHashMap<>();
         map.put("code",code); map.put("message",message);
         map.put("fieldErrors", Map.of());
-        map.put("requestId", request.getRequestId());
+        Object tracked=request.getAttribute("tapostRequestId");
+        map.put("requestId",tracked instanceof String ? tracked : request.getRequestId());
         return map;
     }
     @ExceptionHandler(ApiFailure.class)

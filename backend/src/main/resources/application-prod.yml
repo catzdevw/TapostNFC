@@ -1,0 +1,45 @@
+# TAPOST-006 production profile. This template does not enable commercial issuance.
+# The ProductionRequirements startup guard rejects unsafe/missing operator settings.
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: lax
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mail:
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+logging:
+  structured:
+    format:
+      console: ecs
+tapost:
+  cards:
+    demo-enabled: false
+  commerce:
+    enabled: ${TAPOST_COMMERCE_ENABLED:false}
+    domain-approved: ${TAPOST_DOMAIN_APPROVED:false}
+    operations-approved: ${TAPOST_OPERATIONS_APPROVED:false}
