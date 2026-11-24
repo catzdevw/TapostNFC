@@ -30,8 +30,15 @@ describe('TAPOST Phase 1 navigation',()=>{
     expect(renderAt('/login')).toContain('Sign in')
     expect(renderAt('/forgot-password')).toContain('Send reset instructions')
   })
-  it('reserves card URLs without pretending activation exists',()=>{
-    expect(renderAt('/t/aPublicToken')).toContain('not yet active')
+  it('does not intercept server-owned NFC resolver routes',()=>{
+    expect(renderAt('/t/aPublicToken')).toContain('Page not found')
+  })
+  it('renders the explicit private activation flow',()=>{
+    expect(renderAt('/activate')).toContain('Activate your TAPOST card')
+  })
+  it('protects customer and admin card management screens',()=>{
+    expect(renderAt('/dashboard/cards')).toContain('Checking your session')
+    expect(renderAt('/admin/cards')).toContain('Checking your session')
   })
   it('denies dashboard rendering until an authenticated session loads',()=>{
     expect(renderAt('/dashboard')).toContain('Checking your session')
