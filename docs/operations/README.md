@@ -145,3 +145,17 @@ For profile photos, set `TAPOST_S3_ENABLED=true`, configure the private bucket, 
 Review failed after-commit asset deletions by reconciling object keys in private storage with `profile_assets`. Do not expose object storage directly to the public.
 
 **Release blocker:** Social sharing metadata for `/p/{slug}` requires server/edge-rendering. Browser-only title updates do not satisfy crawler metadata. Owner-approved privacy terms, verified support contact, production deployment and GitGuardian disposition remain separate launch requirements.
+
+## TAPOST-004 local demo configuration
+
+Set `TAPOST_CARD_DEMO_ENABLED=true` and `TAPOST_CARD_BASE_URL=http://127.0.0.1:5173` in a **local development process only** (same origin as Vite). Start PostgreSQL 17, Mailpit and Spring Boot as shown above; do not use the `prod` profile. Provision an ADMIN using the restricted CLI workflow. Open `/admin/cards` to register a batch and demo card. Verify `/t/{token}` is served by Spring Boot, and use Mailpit for the email-bound activation invitation.
+
+PowerShell process setup:
+```powershell
+$env:TAPOST_CARD_DEMO_ENABLED = 'true'
+$env:TAPOST_CARD_BASE_URL = 'http://127.0.0.1:5173'
+$env:TAPOST_CARD_INVITATION_HOURS = '48'
+```
+Run Java backend and Vite from the project root in their usual terminals, ensuring the server process inherits the environment variables. Use **only** demonstration cards. Do not set these flags on production servers.
+
+See [NFC provisioning SOP](../cards/README.md) for physical writing/readback, URL byte budget, QR printing, status transitions and the future deployment gate.

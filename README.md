@@ -63,3 +63,11 @@ The Phase 2 branch implements one owner-scoped PostgreSQL profile per customer, 
 Existing Phase 1 functions and the permanent future NFC card route `/t/{publicToken}` remain intact. **Physical NFC card activation/assignment is not implemented.** Profile UUIDs remain stable when a public slug changes.
 
 See [profile implementation and security design](docs/profiles/README.md). **Social crawler Open Graph rendering is an explicitly unfinished production release blocker.** Keep the stacked PR unmerged until reviewed and CI/e2e checks are green.
+
+## TAPOST-004 — NFC identity, QA, QR and activation (draft)
+
+A permanent NFC card URL `/t/{publicToken}` is now a **backend resolver**. Demo-only admin tooling at `/admin/cards` provisions NTAG213 card identities, prints matching QR PNGs, records independent NFC/QR QA, and emails single-use activation invitations. Customer screens at `/activate` and `/dashboard/cards` manage verified ownership and card loss/disable.
+
+`TAPOST_CARD_DEMO_ENABLED=false` is the default. Live commercial issuance is **not available**, and is disallowed entirely in Spring's `prod` profile until TAPOST-005 implements real payment/fulfillment gates. For local testing, set `TAPOST_CARD_DEMO_ENABLED=true`, `TAPOST_CARD_BASE_URL=http://127.0.0.1:5173` and use only demo cards. The issued URL and token cannot be mutated, even after profile slug changes. The `/t/` route must proxy to Spring Boot in production, not a React placeholder.
+
+Full physical workflow and launch blockers: [NFC card SOP](docs/cards/README.md), [API details](docs/api/README.md), [architecture](docs/architecture/README.md) and [operations](docs/operations/README.md). Manual NTAG213 readback, printed QR scanning and a verified owned HTTPS domain **remain to be tested and approved**, as do physical fulfillment/payment and production deployment.
