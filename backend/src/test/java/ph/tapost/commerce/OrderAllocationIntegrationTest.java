@@ -6,9 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mail.javamail.JavaMailSender;
 import ph.tapost.accounts.UserAccount;
 import ph.tapost.accounts.UserAccountRepository;
 import ph.tapost.common.web.ApiFailure;
@@ -33,7 +31,6 @@ class OrderAllocationIntegrationTest {
     @Autowired UserAccountRepository users;
     @Autowired CommercialInventoryService inventory;
     @Autowired OrderOperationsService operations;
-    @MockitoBean JavaMailSender sender;
 
     private UUID user(String role){
         String email="commerce-junit-"+UUID.randomUUID()+"@example.invalid";
