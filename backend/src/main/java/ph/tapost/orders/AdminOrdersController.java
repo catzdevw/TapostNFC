@@ -11,16 +11,19 @@ import ph.tapost.common.web.ApiFailure;
 
 @RestController @RequestMapping("/api/v1/admin/orders")
 public class AdminOrdersController {
-    private final OrderService orders;
+    private final ph.tapost.commerce.OrderOperationsService operations;
     private final PrivateAssetRepository assets;
     private final ObjectProvider<PrivateArtworkStorage> storage;
-    public AdminOrdersController(OrderService orders,PrivateAssetRepository assets,ObjectProvider<PrivateArtworkStorage> storage) {
-        this.orders=orders;this.assets=assets;this.storage=storage;
+    public AdminOrdersController(ph.tapost.commerce.OrderOperationsService operations,PrivateAssetRepository assets,ObjectProvider<PrivateArtworkStorage> storage) {
+        this.operations=operations;this.assets=assets;this.storage=storage;
     }
-    @GetMapping public Page<OrderService.AdminRow> list(
+    @GetMapping public Page<ph.tapost.commerce.CommerceDtos.OrderRow> list(
+        java.security.Principal principal,
         @RequestParam(defaultValue="0") int page,
-        @RequestParam(defaultValue="20") int size) {
-        return orders.list(page,size);
+        @RequestParam(defaultValue="20") int size,
+        @RequestParam(defaultValue="") String search,
+        @RequestParam(defaultValue="") String state) {
+        return operations.adminList(principal.getName(),page,size,search,state);
     }
     @GetMapping("/{orderId}/artwork")
     public ResponseEntity<byte[]> artwork(@PathVariable UUID orderId) {
