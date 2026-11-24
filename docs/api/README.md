@@ -231,3 +231,7 @@ All JSON APIs use `/api/v1` and require the existing session cookie/CSRF for wri
 **Commercial inventory:** `POST /admin/inventory/commercial-batches` body `{"reference":"BATCH-1","supplier":"Supplier","quantityReceived":10}`; `POST /admin/inventory/commercial-cards` body `{"batchId":"<uuid>"}`. Both operations fail closed unless three separate issuance approvals plus a verified HTTPS origin are configured. Existing `/admin/cards` demo endpoints remain isolated.
 
 A card may be assigned to only one active order. Commercial NFC QA uses the existing TAPOST-004 endpoints, but the server requires an active paid order. Commercial activation invitations may be issued only after shipment to the verified owner associated with that order.
+
+## TAPOST-006 crawler-visible public profile (draft PR)
+
+`GET /p/{slug}` (public, `text/html; charset=utf-8`) is implemented in Spring Boot for direct requests and non-JavaScript social crawlers. Production Nginx forwards `/p/` to Spring Boot; development Vite may still route to the React profile. Published profiles receive escaped `og:title`, `og:description`, `og:url`, optional `og:image` (published avatar only), Twitter summary metadata, canonical URL, and a functional server-rendered public contact/links/vCard page. No login email, private address, hidden links, unpublished biography or owner-only data is emitted. Unknown/draft/suspended profiles return a neutral HTTP 404 with `noindex`, no field disclosure and no store caching. See [profile privacy](../profiles/README.md).

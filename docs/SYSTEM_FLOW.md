@@ -1,6 +1,6 @@
 # TAPOST — Complete System Flow
 
-> **Implementation note (24 November 2026):** The diagrams show the intended end-to-end business process, based on the *TAPOST Complete Product Requirements & System Build Blueprint v1.0* (23 November 2026). TAPOST-001 through TAPOST-004 have been merged; TAPOST-005 implements payment/fulfillment in [draft PR #5](https://github.com/catzdevw/TapostNFC/pull/5), subject to review and merge. Software tests are green, but physical NFC/QR, live payment, shipping and production deployment remain unverified. Some diagrams include planned operator activities rather than automated system behavior. The previous MVP is superseded by this repository.
+> **Implementation note (24 November 2026):** The diagrams show the intended end-to-end business process, based on the *TAPOST Complete Product Requirements & System Build Blueprint v1.0* (23 November 2026). TAPOST-001 through TAPOST-005 have been merged into `main`. TAPOST-006 infrastructure and pilot-readiness changes are in [draft PR #6](https://github.com/catzdevw/TapostNFC/pull/6), subject to review. Software tests are green, but physical NFC/QR, live payment, shipping and production deployment remain unverified. Some diagrams include planned operator activities rather than automated system behavior. The previous MVP is superseded by this repository.
 
 ## 1. End-to-end business and user flow
 
@@ -264,3 +264,7 @@ flowchart TD
 ```
 
 This chart describes the manually operated business process; CI uses simulated money and shipping states and does not prove real payment, delivery or physical NFC compatibility.
+
+## TAPOST-006 production topology and release gating
+
+The same-origin HTTPS edge sends `/api/*`, `/t/*` and `/p/*` to Spring Boot and serves all other React routes statically. Public `/p/{slug}` metadata is rendered server-side from a published public projection. Production external providers are required (PostgreSQL, private S3, authenticated SMTP), backed by an operator recovery plan. Commercial issuance stays independently disabled until signed business/domain/operations approvals and **physical NFC/QR testing** are recorded. See [deployment](operations/production-deployment.md) and [physical pilot checklist](pilot/README.md).

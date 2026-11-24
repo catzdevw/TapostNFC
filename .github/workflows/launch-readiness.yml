@@ -1,0 +1,42 @@
+name: TAPOST Production-Topology Build (CI Only)
+on:
+  push:
+    branches: [feat/tapost-006-launch-readiness]
+  pull_request:
+    branches: [main]
+jobs:
+  image-and-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate production Compose with synthetic, non-live values
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp ops/deploy/production.env.template .env.production
+          chmod 600 .env.production
+          docker compose --env-file .env.production -f docker-compose.production.yml config --quiet
+          grep -q '^TAPOST_COMMERCE_ENABLED=false' .env.production
+          grep -q '^TAPOST_CARD_DEMO_ENABLED=false' .env.production
+          grep -q '^TAPOST_DOMAIN_APPROVED=false' .env.production
+          grep -q '^TAPOST_OPERATIONS_APPROVED=false' .env.production
+          echo 'PASS: production Compose syntax and default-off commercial release flags (synthetic CI values)'
+      - name: Build production Spring Boot container with no credentials
+        run: docker build --pull -f backend/Dockerfile -t tapost-006-api-ci .
+      - name: Verify API image runs as unprivileged user
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect tapost-006-api-ci --format '{{.Config.User}}')" = tapost
+          echo 'PASS: backend image uses unprivileged runtime'
+      - name: Build static React / Nginx HTTPS container
+        run: docker build --pull -f frontend/Dockerfile -t tapost-006-edge-ci .
+      - name: Confirm no live config or keys are baked into the public image
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker run --rm --entrypoint /bin/sh tapost-006-edge-ci -c 'test -f /usr/share/nginx/html/index.html && test -f /usr/share/nginx/html/public-profile.css && test ! -f /usr/share/nginx/html/.env.production && test ! -f /etc/tapost/tls/privkey.pem && echo safe')" = safe
+          echo 'PASS: frontend static bundle includes public share CSS, excludes secret env and TLS key'

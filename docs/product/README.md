@@ -1,6 +1,6 @@
 # TAPOST-002 — Phase 1 product boundaries (historical scope)
 
-> This page records TAPOST-002's original **Phase 1 acceptance scope**, not the current limits of the full application. Digital profiles and demo NFC activation were added in TAPOST-003/004; TAPOST-005 payment, inventory and fulfillment software is implemented in [draft PR #5](https://github.com/catzdevw/TapostNFC/pull/5), pending review/merge. Real production issuance remains disabled pending external approvals. See the [current README](../../README.md).
+> This page records TAPOST-002's original **Phase 1 acceptance scope**, not the current limits of the full application. Digital profiles and demo NFC activation were added in TAPOST-003/004; TAPOST-005 payment, inventory and fulfillment software has since been merged into `main`. TAPOST-006 production/pilot work remains a draft PR. Real production issuance remains disabled pending external approvals. See the [current README](../../README.md).
 
 TAPOST begins with NFC business cards purchased blank from suppliers, customized/encoded manually by TAPOST after an inquiry and confirmed order. Each card's NFC URL and printed QR code must match. Actual physical provisioning, profile publishing, payment verification, issuance and card activation are **later phases**.
 

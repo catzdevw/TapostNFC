@@ -50,10 +50,10 @@ The existing S3Mock container is **testing only**. Configure managed, private ob
 
 ## Social crawler metadata — RELEASE BLOCKER
 
-The current frontend is a **Vite client-side SPA**. JavaScript updates the browser title after loading a profile; this does **not** guarantee correct server-rendered Open Graph/Twitter tags for social crawlers. Before production launch of shareable public profiles, implement and test server/edge rendering for `/p/{slug}` with **only public projection data**, correct escaped tags, and 404/neutral metadata for nonpublished profiles. Keep private previews authenticated and non-indexed. This is intentionally documented as **unfinished**, not claimed to pass.
+TAPOST-006 adds a dedicated Spring Boot-rendered `GET /p/{slug}` endpoint in draft PR #6. It creates escaped Open Graph/Twitter tags, canonical URL and a no-JavaScript public profile page from the **published and visibility-filtered public projection only**. Draft/suspended/unknown profiles return a neutral `noindex` 404. Nginx must forward `/p/` to Spring Boot in production; Vite's local development frontend continues to handle the React route. CI includes crawler-style tests without JavaScript. This resolves the **software metadata implementation**, but public CDN/social previews remain an **unverified real-domain release gate** until an actual deployment and provider testing.
 
 ## API reference and tests
 
 See [API details](../api/README.md) and [operations runbook](../operations/README.md). `scripts/smoke_profiles.py` runs alongside the existing Phase 1 E2E workflow with actual PostgreSQL, Mailpit email verification and S3-compatible storage.
 
-TAPOST-003 originally scoped profiles only. TAPOST-004 subsequently added the NFC identity and activation subsystem; TAPOST-005 adds payment and fulfillment software on an unmerged draft PR. See the [current README](../../README.md).
+TAPOST-003 originally scoped profiles only. TAPOST-004 subsequently added the NFC identity and activation subsystem; TAPOST-005 added payment and fulfillment software, now merged into `main`. See the [current README](../../README.md).

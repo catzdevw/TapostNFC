@@ -2,7 +2,7 @@
 
 ## Release boundary
 
-TAPOST-004 **does not authorize commercial card issuance**. TAPOST-005 adds audited manual payment/fulfillment integration and a **separate default-off commercial policy** in draft PR #5. The software integration is tested, but it does not verify a real payment, shipment, physical QA result or domain approval. Production/default `TAPOST_CARD_DEMO_ENABLED=false` blocks issuance and invitation creation. In a `prod` Spring profile, issuance stays blocked even if the demo flag is mistakenly true. Only local or CI environments with `TAPOST_CARD_DEMO_ENABLED=true`, `TAPOST_CARD_BASE_URL` set and **`demo:true`** on the card create request may create/activate test cards. Do not ship demo cards.
+TAPOST-004 **does not authorize commercial card issuance**. TAPOST-005 adds audited manual payment/fulfillment integration and a **separate default-off commercial policy**, now merged to `main`. The software integration is tested, but it does not verify a real payment, shipment, physical QA result or domain approval. Production/default `TAPOST_CARD_DEMO_ENABLED=false` blocks issuance and invitation creation. In a `prod` Spring profile, issuance stays blocked even if the demo flag is mistakenly true. Only local or CI environments with `TAPOST_CARD_DEMO_ENABLED=true`, `TAPOST_CARD_BASE_URL` set and **`demo:true`** on the card create request may create/activate test cards. Do not ship demo cards.
 
 No verified TAPOST domain has been supplied. Do not assume ownership of tapost.ph. For local development set:
 ```bash

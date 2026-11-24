@@ -10,10 +10,10 @@ TAPOST is a focused NFC business-card platform. Blank NTAG213 cards are purchase
 | TAPOST-002 | Public website, inquiries, accounts, email verification and password recovery | Merged into `main` |
 | TAPOST-003 | Owner-scoped editable digital profiles, publication, public links, vCard and private avatar media | Merged into `main` |
 | TAPOST-004 | Permanent NFC card identities, QR generation, demo inventory, NFC/QR QA history and email-bound activation | Merged into `main` |
-| **TAPOST-005** | **Quotations, manual payment review, non-demo allocation, fulfillment, order tracking and audit history** | **Implemented and CI/E2E verified in [draft PR #5](https://github.com/catzdevw/TapostNFC/pull/5); not merged** |
-| TAPOST-006 | Production infrastructure and controlled pilot-launch readiness | Not started; depends on reviewed/merged TAPOST-005 and green post-merge CI |
+| TAPOST-005 | Quotations, manual payment review, non-demo allocation, fulfillment, order tracking and audit history | Merged into `main`, post-merge CI passed |
+| **TAPOST-006** | **HTTPS gateway, safe production config, crawler-visible social cards, monitoring, recovery and physical pilot checklists** | **In progress in [draft PR #6](https://github.com/catzdevw/TapostNFC/pull/6), not merged or deployed** |
 
-The **current default branch is TAPOST-004** until PR #5 is reviewed and merged. Do not describe TAPOST-005 as deployed or commercially launched.
+The **current default branch includes TAPOST-005** following its approved merge and successful [post-merge CI](https://github.com/catzdevw/TapostNFC/actions/runs/45318677913). TAPOST-006 is being developed on an isolated draft PR and is **not commercially deployed**.
 
 ### Product features
 
@@ -21,7 +21,7 @@ The **current default branch is TAPOST-004** until PR #5 is reviewed and merged.
 - **Accounts:** customer registration, verified-email login, password recovery, protected administrator access, server-side roles, session cookies and CSRF.
 - **Digital profiles:** owner-only edit, preview and publish/unpublish; public field-visibility rules; shareable `/p/{slug}`; published vCard and optional private image storage.
 - **Card operations:** immutable `/t/{publicToken}` canonical URL, QR PNG, explicit demo inventory, separate NFC/QR quality checks, event history, one-time email invitation, owner activation, lost-card disabling.
-- **TAPOST-005 draft additions:** `/admin` dashboard, `/admin/orders`, `/admin/inventory`, `/dashboard/orders`; versioned PHP-centavo quotations; customer payment claims with independent administrator verification; securely linked guest orders; paid-only physical-card reservation; QA-gated shipment; delivery and audited refund/cancellation records. See [manual commerce SOP](docs/commerce/README.md).
+- **TAPOST-005 merged features:** `/admin` dashboard, `/admin/orders`, `/admin/inventory`, `/dashboard/orders`; versioned PHP-centavo quotations; customer payment claims with independent administrator verification; securely linked guest orders; paid-only physical-card reservation; QA-gated shipment; delivery and audited refund/cancellation records. See [manual commerce SOP](docs/commerce/README.md).
 
 **Do not confuse software simulation with real-world evidence:** physical NTAG213 writing, printed-QR scanning, payment settlement, real courier delivery, permanent-domain ownership and operational approvals remain outstanding. Commercial issuance is independently **disabled by default**, even though simulated software tests passed.
 
@@ -29,7 +29,7 @@ The **current default branch is TAPOST-004** until PR #5 is reviewed and merged.
 
 - **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS 4 and React Router
 - **Backend:** Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA, JDBC, Maven
-- **Database:** PostgreSQL 17, Flyway migrations (V1–V6 on `main`, additive V7 on PR #5), Hibernate `ddl-auto=validate`, Spring Session JDBC
+- **Database:** PostgreSQL 17, Flyway migrations V1–V7 on `main`, Hibernate `ddl-auto=validate`, Spring Session JDBC
 - **Media/email:** private S3-compatible storage for sanitized images and SMTP transactional email; S3Mock/Mailpit **only** for local and CI testing
 - **Deployment boundary:** one owned HTTPS origin; production must route `/api/*` and `/t/*` to Spring Boot, not Vite's development proxy or an SPA placeholder
 
@@ -76,9 +76,9 @@ cd backend
 mvn -B verify
 ```
 
-GitHub Actions workflows `ci.yml` and `phase1.yml` validate the frontend, Java, PostgreSQL/Flyway, security/ownership, and live Vite-to-Spring HTTP flows. On draft PR #5, `scripts/smoke_commerce.py` adds order claim, payment verification, private proof, reserved stock, QA, shipping, delivery and refund checks with simulated approvals.
+GitHub Actions workflows `ci.yml` and `phase1.yml` validate the frontend, Java, PostgreSQL/Flyway, security/ownership, and live Vite-to-Spring HTTP flows. Since TAPOST-005, `scripts/smoke_commerce.py` also validates order claim, payment verification, private proof, reserved stock, QA, shipping, delivery and refund checks with simulated approvals.
 
-**Verified on PR #5 head `b3263338383edc0191acae3517a26eaae2636106`:**
+**TAPOST-005 verified before merge and reconfirmed by post-merge CI:**
 [standard CI](https://github.com/catzdevw/TapostNFC/actions/runs/45311014032) and
 [full-stack HTTP E2E](https://github.com/catzdevw/TapostNFC/actions/runs/45311014017) passed, with authenticated browser screenshots in the workflow artifact. These are automated software tests; they are **not** physical-device tests, real-money settlement or production infrastructure validation.
 
@@ -90,6 +90,12 @@ TAPOST-005's commercial issuance remains **OFF by default**. The independent fla
 
 Release prerequisites include approved business and legal policies, verified payment destination, customer support and shipping/refund procedures, domain ownership/renewal, trusted HTTPS reverse proxy, secured SMTP/private object storage, backups and restore tests, logging and monitoring, and **actual Android/iPhone NFC plus printed QR verification**. The historic GitGuardian incident 37217747 still needs a formal disposition even though current PR checks passed.
 
-**Merge sequence:** review PR #5, merge only after authorized approval, confirm post-merge CI on `main`, then create the TAPOST-006 feature branch. This README update does **not** authorize merge or commercial launch.
+**TAPOST-006 merge sequence:** review draft PR #6 and require passing CI/E2E, explicit authorized approval, then merge intentionally. Never automatically enable commercial issuance or mistake software staging for real-world pilot acceptance.
 
 See [operations](docs/operations/README.md), [product boundaries](docs/product/README.md) and [manual payment/fulfillment SOP](docs/commerce/README.md).
+
+## TAPOST-006 — Production infrastructure and controlled pilot (draft PR)
+
+[Draft PR #6](https://github.com/catzdevw/TapostNFC/pull/6) adds a real same-origin Nginx HTTPS gateway and container templates, an independent `prod` startup validation, bounded request correlation, and backend-rendered `/p/{slug}` social metadata/public pages that work for non-JavaScript crawlers. Only published, visibility-filtered data is rendered; nonpublished profiles return a neutral `noindex` response. This is a separate deployment design, **not evidence of live verified hosting**.
+
+Read the [production deployment guide](docs/operations/production-deployment.md), [backup/restore procedure](docs/operations/backup-restore.md), [physical device pilot checklist](docs/pilot/README.md) and [blank release authorization form](docs/pilot/launch-gates.md). All hardware, domain, provider, paid-customer, legal, and operator approval steps remain external and uncompleted until real evidence is supplied.

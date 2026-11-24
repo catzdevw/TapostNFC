@@ -1,0 +1,15 @@
+/* TAPOST-006: JavaScript-free published public profile fallback and social preview.
+   Served statically from the SAME origin, no remote font/CDN or runtime JS. */
+:root{color-scheme:light;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#171717;background:#f6f6f6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:38px 18px;line-height:1.6}
+.share-shell{width:min(100%,540px);margin:0 auto;background:#fff;border:1px solid #e5e5e5;border-radius:26px;padding:36px;box-shadow:0 8px 34px #00000008}
+.brand{display:inline-block;color:#111;font-weight:900;letter-spacing:.16em;text-decoration:none}
+.identity{margin-top:35px}.avatar{width:112px;height:112px;border-radius:20px;object-fit:cover;border:1px solid #ddd;margin-bottom:20px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#666}
+h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.055em;line-height:1.12;margin:14px 0 10px;overflow-wrap:anywhere}
+.title{font-weight:650}.bio{margin:25px 0;overflow-wrap:anywhere;white-space:pre-line}
+.actions{margin-top:25px;display:grid;gap:10px}.actions a{display:block;padding:14px 18px;border-radius:12px;background:#101010;color:#fff;text-decoration:none;font-weight:650;overflow-wrap:anywhere}
+.actions a:hover,.actions a:focus-visible{background:#3d3d3d}.address{margin-top:22px;color:#555;overflow-wrap:anywhere}
+footer{margin-top:38px;border-top:1px solid #e5e5e5;padding-top:20px;color:#666;font-size:12px}
+footer a{color:#111}a:focus-visible{outline:3px solid #777;outline-offset:3px}
+@media(max-width:500px){body{padding:16px 10px}.share-shell{padding:25px;border-radius:18px}}

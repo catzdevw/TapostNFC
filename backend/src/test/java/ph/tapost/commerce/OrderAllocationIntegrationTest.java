@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.*;
     "tapost.commerce.enabled=true",
     "tapost.commerce.domain-approved=true",
     "tapost.commerce.operations-approved=true",
-    "tapost.commerce.verified-origin=https://cards.tapost-ci.example.org",
+    "tapost.commerce.verified-origin=https://cards.ci-tapost.ph",
     "tapost.payments.methods=GCASH",
     "tapost.payments.instructions=CI TEST ONLY - NO REAL FUNDS"
 })

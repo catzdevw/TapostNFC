@@ -1,7 +1,7 @@
 name: TAPOST Phase 1 End-to-End
 on:
   push:
-    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles, feat/tapost-004-nfc-activation, feat/tapost-005-admin-fulfillment]
+    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles, feat/tapost-004-nfc-activation, feat/tapost-005-admin-fulfillment, feat/tapost-006-launch-readiness]
   pull_request:
     branches: [feat/tapost-001-foundation, feat/tapost-002-public-auth, main]
 concurrency:
@@ -59,7 +59,7 @@ jobs:
       TAPOST_COMMERCE_ENABLED: 'true'
       TAPOST_DOMAIN_APPROVED: 'true'
       TAPOST_OPERATIONS_APPROVED: 'true'
-      TAPOST_VERIFIED_CARD_ORIGIN: https://cards.tapost-ci.example.org
+      TAPOST_VERIFIED_CARD_ORIGIN: https://cards.ci-tapost.ph
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -107,6 +107,8 @@ jobs:
           cleanup() {
             kill "${VITE_PID:-}" "${BACKEND_PID:-}" 2>/dev/null || true
             docker logs tapost-s3mock --tail 80 || true
+            docker logs tapost-ci-nginx --tail 80 2>/dev/null || true
+            docker stop tapost-ci-nginx 2>/dev/null || true
           }
           trap cleanup EXIT
           java -jar backend/target/tapost-backend-0.2.0-SNAPSHOT.jar >/tmp/tapost-phase1-backend.log 2>&1 &
@@ -119,13 +121,29 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:5173/api/v1/system/ping
-          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py && python3 scripts/smoke_cards.py && python3 scripts/smoke_commerce.py || {
+          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py && python3 scripts/smoke_cards.py && python3 scripts/smoke_commerce.py && python3 scripts/smoke_share.py || {
             echo "----- backend log tail -----"
             tail -n 220 /tmp/tapost-phase1-backend.log
             echo "----- vite log tail -----"
             tail -n 50 /tmp/tapost-phase1-vite.log
             exit 1
           }
+          # Production-like same-origin HTTPS reverse proxy. Self-signed CI cert only.
+          mkdir -p /tmp/tapost-ci-tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' \
+            -keyout /tmp/tapost-ci-tls/privkey.pem -out /tmp/tapost-ci-tls/fullchain.pem >/dev/null 2>&1
+          docker run --rm -d --name tapost-ci-nginx --network host \
+            -e TAPOST_PUBLIC_HOST=localhost -e TAPOST_API_UPSTREAM=http://127.0.0.1:8080 \
+            -e NGINX_ENVSUBST_FILTER='^TAPOST_' \
+            -v "$PWD/frontend/dist:/usr/share/nginx/html:ro" \
+            -v "$PWD/ops/deploy/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro" \
+            -v "/tmp/tapost-ci-tls:/etc/tapost/tls:ro" nginx:1.27-alpine
+          docker exec tapost-ci-nginx nginx -t
+          for i in {1..20}; do
+            if curl -kfsS https://localhost/api/v1/system/ping >/dev/null; then break; fi
+            sleep 1
+          done
+          python3 scripts/smoke_proxy.py
           CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
           if [ -n "$CHROME" ]; then
             mkdir -p screenshots-ci
