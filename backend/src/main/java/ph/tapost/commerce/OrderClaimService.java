@@ -67,10 +67,10 @@ public class OrderClaimService {
         UserAccount user=owner(principal);
         if(token==null || !token.matches("[A-Za-z0-9_-]{43}"))
             throw new ApiFailure(HttpStatus.BAD_REQUEST,"INVALID_CLAIM","Invalid or expired order-link token.");
-        var found=db.query("select id,order_id,expires_at,consumed_at from order_claim_tokens where token_hash=? for update",
+        var found=db.query("select id,order_id,expires_at,consumed_at,user_id from order_claim_tokens where token_hash=? for update",
             (rs,n)->new Object[]{(UUID)rs.getObject(1),(UUID)rs.getObject(2),
-                rs.getTimestamp(3).toInstant(),rs.getTimestamp(4)},TokenHashes.sha256(token));
-        if(found.size()!=1 || found.get(0)[3]!=null || !((Instant)found.get(0)[2]).isAfter(Instant.now()))
+                rs.getTimestamp(3).toInstant(),rs.getTimestamp(4),(UUID)rs.getObject(5)},TokenHashes.sha256(token));
+        if(found.size()!=1 || found.get(0)[3]!=null || !user.getId().equals(found.get(0)[4]) || !((Instant)found.get(0)[2]).isAfter(Instant.now()))
             throw new ApiFailure(HttpStatus.BAD_REQUEST,"INVALID_CLAIM","Invalid or expired order-link token.");
         UUID orderId=(UUID)found.get(0)[1];
         int changed=db.update("update orders set owner_user_id=?,updated_at=now(),version=version+1 "+

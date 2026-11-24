@@ -193,7 +193,7 @@ public class OrderOperationsService {
         email.setFrom(from);email.setTo(o.email());
         email.setSubject("TAPOST quotation approved — "+o.reference());
         email.setText("Your TAPOST quotation totals PHP "+
-            String.format(Locale.ROOT,"%.2f",o.totalCentavos()/100.0)+
+            java.math.BigDecimal.valueOf(o.totalCentavos(),2).toPlainString()+
             ".\n\nPayment instructions:\n"+paymentInstructions+
             "\n\nPlease claim your order in your verified customer dashboard and submit a payment reference. "+
             "Payment claims will be independently verified; do not consider a screenshot proof of payment.");
@@ -248,6 +248,9 @@ public class OrderOperationsService {
         must(o.paymentStatus().equals("PENDING_CONFIRMATION") &&
             o.fulfillmentStatus().equals("AWAITING_PAYMENT"),
             "PAYMENT_NOT_REVIEWABLE","The payment claim is no longer pending.");
+        if(accepted && !input.fundsConfirmed())
+            throw fail(HttpStatus.BAD_REQUEST,"EXTERNAL_VERIFICATION_REQUIRED",
+                "An administrator must attest checking settled funds with the actual provider.");
         Pending p=pending(order,input.submissionId());
         must(p.amount==o.totalCentavos() && p.quoteVersion==o.quoteVersion(),
             "QUOTE_MISMATCH","The claim does not match the approved quotation.");
@@ -379,6 +382,8 @@ public class OrderOperationsService {
     @Transactional
     public CommerceDtos.OrderDetail refund(String principal,UUID id,CommerceDtos.Reason input){
         UUID actor=admin(principal);var o=locked(id);
+        if(!input.confirmedExternally())
+            throw fail(HttpStatus.BAD_REQUEST,"REFUND_NOT_CONFIRMED","Confirm the actual external refund before recording it.");
         must(o.paymentStatus().equals("PAID") && 
             Set.of("AWAITING_PAYMENT","IN_PRODUCTION","QA_BLOCKED").contains(o.fulfillmentStatus()),
             "REFUND_REQUIRES_REVIEW","Only unshipped orders with verified payment may be marked refunded.");

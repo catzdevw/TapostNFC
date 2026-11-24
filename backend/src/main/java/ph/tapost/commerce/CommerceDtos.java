@@ -12,8 +12,8 @@ public final class CommerceDtos {
     public record ClaimRedeem(@NotBlank String token){}
     public record Payment(@NotBlank String method,@NotBlank @Size(max=100) String reference,
         @Min(1) long amountCentavos,@NotNull UUID idempotencyKey){}
-    public record Review(@NotNull UUID submissionId,@Size(max=500) String notes){}
-    public record Reason(@NotBlank @Size(max=500) String notes){}
+    public record Review(@NotNull UUID submissionId,@Size(max=500) String notes,boolean fundsConfirmed){}
+    public record Reason(@NotBlank @Size(max=500) String notes,boolean confirmedExternally){}
     public record Shipment(@NotBlank @Size(max=120) String courier,
         @NotBlank @Size(max=120) String reference,@Size(max=500) String trackingUrl,
         @Size(max=500) String notes){}
