@@ -66,4 +66,5 @@ tapost:
     # No production issuance until verified-domain ownership and TAPOST-005 payment gates.
     demo-enabled: ${TAPOST_CARD_DEMO_ENABLED:false}
     public-base-url: ${TAPOST_CARD_BASE_URL:}
+    approved-host: ${TAPOST_CARD_APPROVED_HOST:}
     invitation-hours: ${TAPOST_CARD_INVITATION_HOURS:48}

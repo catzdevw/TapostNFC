@@ -52,15 +52,18 @@ class CardIdentityIntegrationTest {
 
     @Test void domainPolicyRejectsNonLocalHttpAndOversizedNdef() {
         var fakeEnv=new org.springframework.mock.env.MockEnvironment();
-        var external=new CardUrlPolicy("http://public.example.com",true,fakeEnv);
+        var external=new CardUrlPolicy("http://public.example.com",true,"",fakeEnv);
         assertThatThrownBy(() -> external.canonical("abcdefghijklmnopqrstuv"))
             .isInstanceOf(ph.tapost.common.web.ApiFailure.class);
-        var overlyLong=new CardUrlPolicy("https://"+("x".repeat(125))+".example.com",true,fakeEnv);
+        var unapproved=new CardUrlPolicy("https://unapproved.example.com",true,"",fakeEnv);
+        assertThatThrownBy(() -> unapproved.canonical("abcdefghijklmnopqrstuv"))
+            .isInstanceOf(ph.tapost.common.web.ApiFailure.class);
+        var overlyLong=new CardUrlPolicy("https://"+("x".repeat(125))+".example.com",true,("x".repeat(125))+".example.com",fakeEnv);
         assertThatThrownBy(() -> overlyLong.canonical("abcdefghijklmnopqrstuv"))
             .isInstanceOf(ph.tapost.common.web.ApiFailure.class);
         var productionEnv=new org.springframework.mock.env.MockEnvironment();
         productionEnv.setActiveProfiles("prod");
-        var prod=new CardUrlPolicy("https://cards.example.com",true,productionEnv);
+        var prod=new CardUrlPolicy("https://cards.example.com",true,"cards.example.com",productionEnv);
         assertThatThrownBy(() -> prod.requireDemo()).isInstanceOf(ph.tapost.common.web.ApiFailure.class);
     }
 }

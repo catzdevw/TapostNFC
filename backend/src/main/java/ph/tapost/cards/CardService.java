@@ -260,6 +260,7 @@ public class CardService {
     }
     @Transactional(readOnly=true)
     public CardDtos.InvitationPreview preview(String principal,String token,String ip){
+        policy.requireDemo();
         UserAccount user=customer(principal);
         throttle(user.getEmail(),ip);
         Invitation inv=invitation(token,false);
@@ -276,6 +277,7 @@ public class CardService {
     }
     @Transactional
     public CardDtos.Card redeem(String principal,String token,String ip) {
+        policy.requireDemo();
         UserAccount user=customer(principal);
         throttle(user.getEmail(),ip);
         Invitation inv=invitation(token,true);
@@ -342,7 +344,7 @@ public class CardService {
     public String resolve(String publicToken) {
         if(publicToken==null || !publicToken.matches("^[A-Za-z0-9_-]{22}$"))return null;
         Row card=byToken(publicToken);
-        if(card==null || !card.status.equals("ACTIVE") || card.profileId==null)return null;
+        if(card==null || (card.demo && !policy.demoPermitted()) || !card.status.equals("ACTIVE") || card.profileId==null)return null;
         var result=db.query("select p.slug from profiles p where p.id=? and p.owner_user_id=? and p.publication_status='PUBLISHED'",
             (rs,n)->rs.getString(1),card.profileId,card.userId);
         if(result.isEmpty())return null;

@@ -15,16 +15,20 @@ import ph.tapost.common.web.ApiFailure;
 public class CardUrlPolicy {
     private final String base;
     private final boolean demoAllowed;
+    private final String approvedHost;
     private final boolean production;
     public CardUrlPolicy(@Value("${tapost.cards.public-base-url:}") String base,
         @Value("${tapost.cards.demo-enabled:false}") boolean demoAllowed,
+        @Value("${tapost.cards.approved-host:}") String approvedHost,
         Environment env) {
         this.base=base.strip().replaceAll("/+$","");
         this.demoAllowed=demoAllowed;
+        this.approvedHost=approvedHost.strip().toLowerCase(Locale.ROOT);
         this.production=env.acceptsProfiles(Profiles.of("prod"));
     }
+    public boolean demoPermitted() { return !production && demoAllowed; }
     public void requireDemo() {
-        if (production || !demoAllowed)
+        if (!demoPermitted())
             throw new ApiFailure(HttpStatus.FORBIDDEN,"ISSUANCE_DISABLED",
                 "Card issuance is disabled until production payment and domain approval gates are implemented.");
     }
@@ -39,6 +43,9 @@ public class CardUrlPolicy {
             String scheme=u.getScheme()==null?"":u.getScheme().toLowerCase(Locale.ROOT);
             boolean local=host.equalsIgnoreCase("localhost") || host.equals("127.0.0.1");
             if (!scheme.equals("https") && !(scheme.equals("http") && local && !production))
+                throw new IllegalArgumentException();
+            // Non-loopback origins require explicit out-of-band domain approval.
+            if (!local && (approvedHost.isBlank() || !host.equalsIgnoreCase(approvedHost)))
                 throw new IllegalArgumentException();
             String url=base+"/t/"+token;
             // NTAG213 has 144 user bytes; use a conservative upper bound including Type-2 TLV
