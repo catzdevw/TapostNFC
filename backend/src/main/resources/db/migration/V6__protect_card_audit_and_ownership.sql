@@ -17,8 +17,8 @@ CREATE FUNCTION tapost_protect_invitation_binding() RETURNS trigger LANGUAGE plp
 BEGIN
   IF NEW.card_id <> OLD.card_id OR NEW.token_hash <> OLD.token_hash
      OR NEW.intended_email <> OLD.intended_email OR NEW.issued_by <> OLD.issued_by
-     OR NEW.expires_at <> OLD.expires_at THEN
-    RAISE EXCEPTION 'Card activation invitation binding and expiry are immutable';
+     OR NEW.expires_at > OLD.expires_at THEN
+    RAISE EXCEPTION 'Card invitation binding is immutable and expiry cannot be extended';
   END IF;
   RETURN NEW;
 END
