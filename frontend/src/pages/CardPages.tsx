@@ -258,6 +258,7 @@ export function MyCardsPage(){
 
 const savedKey='tapost:pending-activation'
 function initialSecret(){
+  if(typeof window==='undefined' || typeof sessionStorage==='undefined')return ''
   const token=new URLSearchParams(window.location.search).get('token')
   if(token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
     sessionStorage.setItem(savedKey,token)
