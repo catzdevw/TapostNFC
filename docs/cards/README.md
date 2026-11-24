@@ -2,7 +2,7 @@
 
 ## Release boundary
 
-TAPOST-004 **does not authorize commercial card issuance**. There is no verified payment, fulfillment, or shipping approval integration yet. Production/default `TAPOST_CARD_DEMO_ENABLED=false` blocks issuance and invitation creation. In a `prod` Spring profile, issuance stays blocked even if the demo flag is mistakenly true. Only local or CI environments with `TAPOST_CARD_DEMO_ENABLED=true`, `TAPOST_CARD_BASE_URL` set and **`demo:true`** on the card create request may create/activate test cards. Do not ship demo cards.
+TAPOST-004 **does not authorize commercial card issuance**. TAPOST-005 adds audited manual payment/fulfillment integration and a **separate default-off commercial policy** in draft PR #5. The software integration is tested, but it does not verify a real payment, shipment, physical QA result or domain approval. Production/default `TAPOST_CARD_DEMO_ENABLED=false` blocks issuance and invitation creation. In a `prod` Spring profile, issuance stays blocked even if the demo flag is mistakenly true. Only local or CI environments with `TAPOST_CARD_DEMO_ENABLED=true`, `TAPOST_CARD_BASE_URL` set and **`demo:true`** on the card create request may create/activate test cards. Do not ship demo cards.
 
 No verified TAPOST domain has been supplied. Do not assume ownership of tapost.ph. For local development set:
 ```bash
@@ -10,7 +10,7 @@ TAPOST_CARD_DEMO_ENABLED=true
 TAPOST_CARD_BASE_URL=http://127.0.0.1:5173
 TAPOST_CARD_INVITATION_HOURS=48
 ```
-The last setting must remain between 1 and 72 hours. The card origin is validated at issuance and stored **immutably**, along with the 128-bit random token. Changing the configuration later does **not** change printed QR/NFC payloads. An admin must not repoint an already issued card to another origin. Production authorization needs verified domain ownership, a written change-control process, full HTTPS, and the TAPOST-005 payment/fulfillment gate.
+The last setting must remain between 1 and 72 hours. The card origin is validated at issuance and stored **immutably**, along with the 128-bit random token. Changing the configuration later does **not** change printed QR/NFC payloads. An admin must not repoint an already issued card to another origin. Actual production authorization still needs verified domain ownership, a written change-control process, full HTTPS, approved real-world business operations, and the TAPOST-005 payment/fulfillment controls.
 
 ## Physical workflow — NTAG213
 
@@ -53,7 +53,7 @@ This is a template, **not an installed production configuration**. Set TLS, forw
 
 Flyway V6 enforces append-only QA/card/attempt evidence, immutable invitation bindings, nonextendable invitation expiry, and terminal card ownership/status guards.\n\nGitHub workflow `.github/workflows/phase1.yml` runs the existing Phase 1/2 E2E plus `scripts/smoke_cards.py`: server-issued URLs, disabled/unknown neutral response, stored QR PNG, separate NFC/QR test evidence, state transitions, SMTP activation, wrong recipient, replay, slug changes, one profile/multiple cards, customer ownership, disabled isolation, and audit events. Java test `CardQrServiceTest` decodes QR pixels with ZXing to verify exact URL content. V5 migration is exercised against actual PostgreSQL 17 with Hibernate validation.
 
-Production blockers: proven domain ownership and permanent HTTPS origin, TAPOST-005 payment/fulfillment gate, real NFC hardware and QR print tests on several phone models, verified mail sending domain, security/QA policy sign-off, operational support and card replacement process, policy/legal approval, backups/restore and storage, existing GitGuardian incident review, server-rendered public profile social metadata, and shipping/pricing rules. No revenue or successful physical activation is implied by software tests.
+Production blockers: proven domain ownership and permanent HTTPS origin, **external authorization of TAPOST-005 commercial payment/fulfillment gates**, real NFC hardware and QR print tests on several phone models, verified mail sending domain, security/QA policy sign-off, operational support and card replacement process, policy/legal approval, backups/restore and storage, existing GitGuardian incident review, server-rendered public profile social metadata, and shipping/pricing rules. No revenue or successful physical activation is implied by software tests.
 
 ## TAPOST-005 commercial allocation (separate from demo)
 

@@ -134,7 +134,7 @@ These workflows run on GitHub's hosted Linux runners. They are not evidence of m
 
 GitGuardian incident **37217747** previously flagged a Docker Compose environment-variable expression (appears to be a false positive); the project owner has **deferred formal disposition**. Do not treat it as resolved or disable scans. Before merge/launch, review current findings and document owner-approved disposition.
 
-Before production: secure one HTTPS origin, verified domain for permanent NFC URLs, SMTP sender/domain verification, rate-limit HMAC secret and reverse-proxy trust, production object-storage access policy, database backups/restore tests, CI green, per-role negative tests, owner-approved privacy/terms/support details, retention/deletion processes, and contact/support continuity. Physical card provisioning, ownership activation and payment/fulfillment workflows are not included in this phase.
+Before production: secure one HTTPS origin, verified domain for permanent NFC URLs, SMTP sender/domain verification, rate-limit HMAC secret and reverse-proxy trust, production object-storage access policy, database backups/restore tests, CI green, per-role negative tests, owner-approved privacy/terms/support details, retention/deletion processes, and contact/support continuity. The NFC identity/activation software is implemented on `main`; the payment/fulfillment software is implemented in draft PR #5. **No physical device, provider settlement, paid shipment or production hosting has been independently validated.**
 
 ## Phase 2 — Customer profile testing
 

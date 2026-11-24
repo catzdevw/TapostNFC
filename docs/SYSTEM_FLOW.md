@@ -1,6 +1,6 @@
 # TAPOST — Complete System Flow
 
-> **Status: Planned system, not yet implemented.** Based on the *TAPOST Complete Product Requirements & System Build Blueprint v1.0* (23 November 2026). The blueprint's instructions to extend the previous MVP are superseded: this is a new repository and a fresh implementation.
+> **Implementation note (24 November 2026):** The diagrams show the intended end-to-end business process, based on the *TAPOST Complete Product Requirements & System Build Blueprint v1.0* (23 November 2026). TAPOST-001 through TAPOST-004 have been merged; TAPOST-005 implements payment/fulfillment in [draft PR #5](https://github.com/catzdevw/TapostNFC/pull/5), subject to review and merge. Software tests are green, but physical NFC/QR, live payment, shipping and production deployment remain unverified. Some diagrams include planned operator activities rather than automated system behavior. The previous MVP is superseded by this repository.
 
 ## 1. End-to-end business and user flow
 
@@ -206,7 +206,7 @@ Each phase must have working backend, database, permission checks, automated tes
 ---
 
 **Source:** TAPOST Complete Product Requirements & System Build Blueprint v1.0.  
-**Document purpose:** System design and developer orientation; no application functionality is claimed to exist yet.
+**Document purpose:** system design, current architecture orientation, and future pilot-release gates. Actual implementation status is tracked in the root README; do not interpret planned steps or simulated CI approvals as completed live operations.
 
 ## TAPOST-004 — NFC card and activation flow
 
