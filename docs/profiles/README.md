@@ -56,4 +56,4 @@ The current frontend is a **Vite client-side SPA**. JavaScript updates the brows
 
 See [API details](../api/README.md) and [operations runbook](../operations/README.md). `scripts/smoke_profiles.py` runs alongside the existing Phase 1 E2E workflow with actual PostgreSQL, Mailpit email verification and S3-compatible storage.
 
-TAPOST-003 does not create NFC physical card identities, activation invitations, payment flows or fulfillment operations.
+TAPOST-003 originally scoped profiles only. TAPOST-004 subsequently added the NFC identity and activation subsystem; TAPOST-005 adds payment and fulfillment software on an unmerged draft PR. See the [current README](../../README.md).

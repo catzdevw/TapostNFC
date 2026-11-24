@@ -28,6 +28,7 @@ public class CardService {
     private final CardAudit audit;
     private final RateLimiter rate;
     private final int invitationHours;
+    private final ph.tapost.commerce.CommercialIssuancePolicy commercial;
     private static final SecureRandom RNG=new SecureRandom();
     private static final Pattern EMAIL=Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern TOKEN=Pattern.compile("^[A-Za-z0-9_-]{43}$");
@@ -35,9 +36,10 @@ public class CardService {
 
     public CardService(JdbcTemplate db,UserAccountRepository users,ProfileRepository profiles,
         CardUrlPolicy policy,CardEmailDelivery mail,CardAudit audit,RateLimiter rate,
+        ph.tapost.commerce.CommercialIssuancePolicy commercial,
         @Value("${tapost.cards.invitation-hours:48}") int invitationHours) {
         this.db=db;this.users=users;this.profiles=profiles;this.policy=policy;
-        this.mail=mail;this.audit=audit;this.rate=rate;this.invitationHours=invitationHours;
+        this.mail=mail;this.audit=audit;this.rate=rate;this.invitationHours=invitationHours;this.commercial=commercial;
         if(invitationHours<1 || invitationHours>72)
             throw new IllegalStateException("Invitation validity must be 1 to 72 hours.");
     }
@@ -84,6 +86,29 @@ public class CardService {
         if(changed!=1)throw conflict("CARD_CHANGED","Card changed during this operation. Reload and retry.");
         event(row.id,actor,eventType,row.status,next,details);
     }
+    // A paid, reserved, non-demo order is required before manufacturing. Activation
+    // additionally requires shipment and explicit ownership of the associated order.
+    private void commercialGuard(Row card,String phase,UUID intendedUser) {
+        if(card.demo){policy.requireDemo();return;}
+        commercial.require();
+        if(card.orderId==null)throw conflict("ORDER_REQUIRED","A commercial card must be allocated to a paid order.");
+        var orders=db.query("select payment_status,fulfillment_status,owner_user_id from orders where id=?",
+            (rs,n)->new Object[]{rs.getString(1),rs.getString(2),(UUID)rs.getObject(3)},card.orderId);
+        if(orders.size()!=1 || !"PAID".equals(orders.get(0)[0]))
+            throw conflict("PAYMENT_REQUIRED","Verified payment is required.");
+        String state=(String)orders.get(0)[1];
+        if("PRODUCTION".equals(phase)) {
+            if(!"IN_PRODUCTION".equals(state) && !"QA_BLOCKED".equals(state))
+                throw conflict("ORDER_NOT_IN_PRODUCTION","This order is not authorized for production.");
+        } else {
+            if(!"SHIPPED".equals(state) && !"DELIVERED".equals(state))
+                throw conflict("SHIPMENT_REQUIRED","Commercial cards may be activated only after shipping.");
+            if(orders.get(0)[2]==null || (intendedUser!=null && !intendedUser.equals(orders.get(0)[2])))
+                throw new ApiFailure(HttpStatus.FORBIDDEN,"ORDER_OWNER_REQUIRED",
+                    "Card recipient must own the verified linked order.");
+        }
+    }
+
     private static String secureToken(){
         byte[] b=new byte[16]; RNG.nextBytes(b);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
@@ -176,7 +201,7 @@ public class CardService {
     @Transactional
     public CardDtos.Card provision(String principal,UUID id,CardDtos.Provision request){
         UUID who=admin(principal).getId();Row card=find(id,true);
-        if(!card.demo)throw denied();
+        if(!card.demo)commercialGuard(card,"PRODUCTION",null);
         String next=nextFor(card.status,request.action());
         if(next==null)throw conflict("INVALID_TRANSITION","Cannot perform this provisioning step from the current card state.");
         if(request.action().equals("FINAL_PASS") &&
@@ -188,6 +213,7 @@ public class CardService {
     @Transactional
     public CardDtos.Card qa(String principal,UUID id,CardDtos.Qa request){
         UUID who=admin(principal).getId();Row card=find(id,true);
+        if(!card.demo)commercialGuard(card,"PRODUCTION",null);
         if(!card.status.equals("ENCODED"))throw conflict("INVALID_QA_STATE","Finish NFC writing before QA testing.");
         String observed=request.observedUrl()==null?"":request.observedUrl().strip();
         boolean match=card.url.equals(observed);
@@ -212,9 +238,16 @@ public class CardService {
     }
     @Transactional
     public CardDtos.Message invite(String principal,UUID id,CardDtos.Invite request){
-        policy.requireDemo();
         UUID who=admin(principal).getId();Row card=find(id,true);
-        if(!card.demo || !(card.status.equals("QA_PASSED") || card.status.equals("ASSIGNED")))
+        if(!card.demo) {
+            commercialGuard(card,"ACTIVATION",null);
+            var recipients=db.query("select u.email from orders o join users u on u.id=o.owner_user_id where o.id=?",
+                (rs,n)->rs.getString(1),card.orderId);
+            if(recipients.size()!=1 || !recipients.get(0).equalsIgnoreCase(request.email().strip()))
+                throw new ApiFailure(HttpStatus.FORBIDDEN,"RECIPIENT_MISMATCH",
+                    "Commercial activation must be addressed to the order's verified owner.");
+        }else policy.requireDemo();
+        if(!(card.status.equals("QA_PASSED") || card.status.equals("ASSIGNED")))
             throw conflict("INVITATION_NOT_ALLOWED","The card needs a passed physical QA before invitation.");
         String recipient=email(request.email());
         revokeActive(id);
@@ -260,14 +293,14 @@ public class CardService {
     }
     @Transactional(readOnly=true)
     public CardDtos.InvitationPreview preview(String principal,String token,String ip){
-        policy.requireDemo();
         UserAccount user=customer(principal);
         throttle(user.getEmail(),ip);
         Invitation inv=invitation(token,false);
         try {
             checkInvite(inv,user);
             Row card=find(inv.cardId,false);
-            if(!card.status.equals("ASSIGNED") || !card.demo)throw invalidInvitation();
+            commercialGuard(card,"ACTIVATION",user.getId());
+            if(!card.status.equals("ASSIGNED"))throw invalidInvitation();
             return new CardDtos.InvitationPreview(card.reference,user.getEmail(),card.status,
                 inv.expiry,profiles.findByOwnerId(user.getId()).isPresent());
         }catch(ApiFailure ex){
@@ -277,14 +310,14 @@ public class CardService {
     }
     @Transactional
     public CardDtos.Card redeem(String principal,String token,String ip) {
-        policy.requireDemo();
         UserAccount user=customer(principal);
         throttle(user.getEmail(),ip);
         Invitation inv=invitation(token,true);
         try {
             checkInvite(inv,user);
             Row card=find(inv.cardId,true);
-            if(!card.status.equals("ASSIGNED") || !card.demo || card.userId!=null)throw invalidInvitation();
+            commercialGuard(card,"ACTIVATION",user.getId());
+            if(!card.status.equals("ASSIGNED") || card.userId!=null)throw invalidInvitation();
             Profile profile=profiles.findByOwnerId(user.getId()).orElseThrow(() ->
                 new ApiFailure(HttpStatus.CONFLICT,"PROFILE_REQUIRED","Create your primary digital profile before activation."));
             if(profile.getStatus().equals("SUSPENDED"))

@@ -10,14 +10,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Requires PostgreSQL with DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/DB_PASSWORD set.
- * Exercises the real Spring Boot context, datasource, Flyway V1-V5 and Hibernate validation.
+ * Exercises the real Spring Boot context, datasource, Flyway V1-V7 and Hibernate validation.
  */
 @SpringBootTest
 class DatabaseMigrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
 
-    @Test void databaseStartsAndV6MigrationIsApplied() {
+    @Test void databaseStartsAndV7MigrationIsApplied() {
         Integer tableCount = jdbc.queryForObject(
             "select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'schema_metadata'",
             Integer.class);
@@ -29,6 +29,6 @@ class DatabaseMigrationTest {
         assertThat(migrationCount).isEqualTo(1);
 
         assertThat(flyway.info().current()).isNotNull();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
     }
 }

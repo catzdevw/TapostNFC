@@ -184,3 +184,50 @@ State machine: `IN_STOCK → RESERVED → PRINTED → ENCODED → QA_PASSED → 
 Typical errors: 400 invalid input/QR mismatch/invitation, 403 forbidden/CSRF/unverified or wrong recipient, 404 unknown/other-owner card, 409 invalid transition, batch full, missing profile or concurrent change, 429 rate limit, 503 issuance disabled or invalid canonical domain. Never use a public card token for activation.
 
 V6 hardens audit tables as append-only and makes invitation identity/nonextendable expiry, assigned ownership and terminal card statuses immutable at database level.
+
+## TAPOST-005 — Commercial operations API (additive)
+
+All JSON APIs use `/api/v1` and require the existing session cookie/CSRF for writes. ADMIN routes are role guarded; customer routes require an authenticated, email-verified CUSTOMER and ownership of the linked order.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/admin/dashboard` | Real operational counts |
+| GET | `/admin/orders?page=0&size=20&search=&state=` | Searchable/filtered paginated orders |
+| GET | `/admin/orders/{id}` | Private order, quotes, payments, cards, shipment, events |
+| POST | `/admin/orders/{id}/quotation` | Store immutable quote version (centavos) |
+| POST | `/admin/orders/{id}/approve` | Approve quote and email configured manual instructions |
+| POST | `/admin/orders/{id}/verify-payment` | Administrator checks external funds and confirms |
+| POST | `/admin/orders/{id}/reject-payment` | Reject pending claim for resubmission |
+| POST | `/admin/orders/{id}/reserve-cards` | Paid-only atomic physical inventory reservation |
+| POST | `/admin/orders/{id}/release-reservations` | Release only unprinted RESERVED allocations |
+| POST | `/admin/orders/{id}/qa-blocked` | Audit a physical QA block |
+| POST | `/admin/orders/{id}/ready-to-ship` | Require paid, correct quantity, complete NFC+QR QA |
+| POST | `/admin/orders/{id}/ship` | Authorized dispatch, tracking metadata |
+| POST | `/admin/orders/{id}/deliver` | Separate delivery confirmation |
+| POST | `/admin/orders/{id}/refund` | Full external-refund attestation, audited |
+| POST | `/admin/orders/{id}/cancel` | Controlled cancellation |
+| GET | `/admin/orders/{id}/payments/{paymentId}/proof` | Administrator-only private image/png |
+| GET | `/admin/inventory` | Batch and card stock reconciliation |
+| POST | `/admin/inventory/commercial-batches` | Explicit-gate commercial batch registration |
+| POST | `/admin/inventory/commercial-cards` | Explicit-gate non-demo permanent card |
+| GET | `/me/orders` | Only explicitly linked customer orders |
+| GET | `/me/orders/{id}` | Private customer status |
+| GET | `/me/orders/payment-config` | Approved available methods and instructions |
+| POST | `/me/orders/claim-request` | Send generic private verified-email link request |
+| POST | `/me/orders/claim` | Redeem single-use order ownership secret |
+| POST | `/me/orders/{id}/payment` | Exact-amount claim JSON or multipart |
+| GET | `/me/orders/{id}/payments/{paymentId}/proof` | Owner-only payment proof image/png |
+
+**Quotation body:** `{"unitCentavos":12500,"shippingCentavos":1500,"adjustmentCentavos":-250,"notes":"Approved manually"}`. Unit price and shipping are nonnegative integer centavos; the server computes items and grand total using checked integer arithmetic. The approved snapshot is immutable and only a new version may correct a pre-payment quotation.
+
+**Payment body:** `{"method":"GCASH","reference":"<customer transaction reference>","amountCentavos":26250,"idempotencyKey":"<uuid>"}` (the example amount is illustrative). The customer can also submit multipart with JSON `payment` part and an optional `proof` PNG/JPEG. Initial state is always `PENDING_CONFIRMATION`. Supported methods are operator-configured; no real provider accounts are bundled.
+
+**Admin payment review:** `{"submissionId":"<uuid>","notes":"Checked bank statement","fundsConfirmed":true}` for verification. A false attestation blocks approval. This flag is a manual operator assertion, not an automated bank check. Rejection uses the same submission and review notes with `fundsConfirmed:false`.
+
+**Refund:** `{"notes":"Externally settled full refund","confirmedExternally":true}`. A refund cannot be silently recorded for an already-shipped or irreversibly produced card. Cancellation needs `{"notes":"Reason","confirmedExternally":false}`.
+
+**Shipment:** `{"courier":"Approved courier","reference":"<actual tracking>","trackingUrl":"https://example.org/track","notes":"Dispatched"}`. Tracking URL is optional; non-HTTPS schemes are rejected.
+
+**Commercial inventory:** `POST /admin/inventory/commercial-batches` body `{"reference":"BATCH-1","supplier":"Supplier","quantityReceived":10}`; `POST /admin/inventory/commercial-cards` body `{"batchId":"<uuid>"}`. Both operations fail closed unless three separate issuance approvals plus a verified HTTPS origin are configured. Existing `/admin/cards` demo endpoints remain isolated.
+
+A card may be assigned to only one active order. Commercial NFC QA uses the existing TAPOST-004 endpoints, but the server requires an active paid order. Commercial activation invitations may be issued only after shipment to the verified owner associated with that order.

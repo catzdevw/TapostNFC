@@ -83,7 +83,8 @@ export function LoginPage({ admin=false }: { admin?:boolean }) {
       clearCsrf();await auth.refresh()
       // Invitation remains tab-scoped during sign-in; return to explicit confirmation.
       const pending=typeof sessionStorage!=='undefined' && !!sessionStorage.getItem('tapost:pending-activation')
-      navigate(user.role==='ADMIN'?'/admin':pending?'/activate':'/dashboard',{replace:true})
+      const pendingOrder=typeof sessionStorage!=='undefined' && !!sessionStorage.getItem('tapost:pending-order-claim')
+      navigate(user.role==='ADMIN'?'/admin':pending?'/activate':pendingOrder?'/dashboard/orders':'/dashboard',{replace:true})
     })
   }
   return <AuthFrame title={admin?'Administrator sign in':'Welcome back'} subtitle={admin?'Access to TAPOST operations is restricted to authorized administrators.':'Sign in to your secure customer account.'}>
@@ -210,6 +211,11 @@ export function CustomerDashboard() {
         {!account.emailVerified && <div className="mt-7 rounded-xl bg-neutral-100 p-4"><p className="mb-3 text-sm">Check your inbox to verify your email before future card activation.</p><button className="btn-outline" disabled={sending} onClick={resend}>{sending?'Sending…':'Resend verification email'}</button></div>}
       </section>
       <ProfileSummary/>
+    </div>
+    <div className="mt-7 rounded-3xl border border-neutral-200 p-7">
+      <h2 className="text-xl font-semibold">My orders and payment tracking</h2>
+      <p className="mt-3 text-sm leading-7 text-neutral-600">Securely link guest inquiries, view quotation and payment statuses, and track shipping and delivery.</p>
+      <Link to="/dashboard/orders" className="btn-primary mt-5">My orders →</Link>
     </div>
     <div className="mt-7 rounded-3xl border border-neutral-200 p-7">
       <h2 className="text-xl font-semibold">Your NFC cards</h2>
