@@ -1,7 +1,7 @@
 name: TAPOST Phase 1 End-to-End
 on:
   push:
-    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles]
+    branches: [feat/tapost-002-public-auth, feat/tapost-003-digital-profiles, feat/tapost-004-nfc-activation]
   pull_request:
     branches: [feat/tapost-001-foundation, feat/tapost-002-public-auth, main]
 concurrency:
@@ -51,6 +51,8 @@ jobs:
       TAPOST_S3_BUCKET: tapost-artwork
       TAPOST_S3_CREATE_BUCKET: 'true'
       TEST_ARTWORK: 'true'
+      TAPOST_CARD_DEMO_ENABLED: 'true'
+      TAPOST_CARD_BASE_URL: http://127.0.0.1:5173
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -110,7 +112,7 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:5173/api/v1/system/ping
-          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py || {
+          python3 scripts/smoke_phase1.py && python3 scripts/smoke_profiles.py && python3 scripts/smoke_cards.py || {
             echo "----- backend log tail -----"
             tail -n 220 /tmp/tapost-phase1-backend.log
             echo "----- vite log tail -----"
