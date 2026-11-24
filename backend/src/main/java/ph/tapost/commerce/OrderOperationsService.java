@@ -282,7 +282,7 @@ public class OrderOperationsService {
         // Row locks and SKIP LOCKED prevent simultaneous administrators reserving one blank.
         var candidate=db.query("select c.id from cards c join inventory_batches b on b.id=c.batch_id "+
             "where c.demo=false and b.mode='COMMERCIAL' and c.status='IN_STOCK' and c.order_id is null "+
-            "order by c.created_at,c.id for update of c skip locked limit ?",
+            "order by c.created_at,c.id limit ? for update of c skip locked",
             (rs,n)->(UUID)rs.getObject(1),o.quantity());
         must(candidate.size()==o.quantity(),"INSUFFICIENT_STOCK","Not enough registered commercial NTAG213 cards.");
         for(UUID card:candidate){
