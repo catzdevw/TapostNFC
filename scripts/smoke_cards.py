@@ -179,7 +179,7 @@ def main():
     with urlrequest.urlopen("http://127.0.0.1:8025/api/v1/message/"+second_msg["ID"]) as response:
         body=json.load(response)["Text"]
     import re
-    second_secret=re.search(r"/activate\\?token=([A-Za-z0-9_-]+)",body).group(1)
+    second_secret=re.search(r"/activate\?token=([A-Za-z0-9_-]+)",body).group(1)
     status,active2=a.call("/activations/redeem",{"token":second_secret})
     expect(status,200,"second card activation")
     assert active2["profileId"]==profile_id and active2["id"]!=active["id"]

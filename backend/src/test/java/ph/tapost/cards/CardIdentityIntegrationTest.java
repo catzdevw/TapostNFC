@@ -58,10 +58,9 @@ class CardIdentityIntegrationTest {
         var overlyLong=new CardUrlPolicy("https://"+("x".repeat(125))+".example.com",true,fakeEnv);
         assertThatThrownBy(() -> overlyLong.canonical("abcdefghijklmnopqrstuv"))
             .isInstanceOf(ph.tapost.common.web.ApiFailure.class);
-        var productionEnv=new org.springframework.mock.env.MockEnvironment().withProperty("spring.profiles.active","prod");
-        var prod=new CardUrlPolicy("https://cards.example.com",true,productionEnv);
-        // MockEnvironment's active profiles are set explicitly for the guard.
+        var productionEnv=new org.springframework.mock.env.MockEnvironment();
         productionEnv.setActiveProfiles("prod");
+        var prod=new CardUrlPolicy("https://cards.example.com",true,productionEnv);
         assertThatThrownBy(() -> prod.requireDemo()).isInstanceOf(ph.tapost.common.web.ApiFailure.class);
     }
 }
