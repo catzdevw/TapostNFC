@@ -75,10 +75,28 @@ def quote_approve(a,order_id,unit,quantity):
     assert approved["order"]["fulfillmentStatus"]=="AWAITING_PAYMENT"
     return expected
 
-def pay(owner,order_id,amount,ref):
+def pay(owner,order_id,amount,ref,with_proof=False):
     key=str(uuid.uuid4())
     form={"method":"GCASH","reference":ref,"amountCentavos":amount,"idempotencyKey":key}
-    status,receipt=owner.call("/me/orders/"+order_id+"/payment",form)
+    if with_proof:
+        status,csrf=owner.call("/auth/csrf")
+        expect(status,200,"payment proof csrf")
+        png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==")
+        boundary="----tapost-finance-"+uuid.uuid4().hex
+        binary=(("--"+boundary+"\\r\\nContent-Disposition: form-data; name=\\\"payment\\\"\\r\\nContent-Type: application/json\\r\\n\\r\\n").encode()
+            +json.dumps(form).encode()+b"\\r\\n"
+            +("--"+boundary+"\\r\\nContent-Disposition: form-data; name=\\\"proof\\\"; filename=\\\"receipt.png\\\"\\r\\nContent-Type: image/png\\r\\n\\r\\n").encode()
+            +png+("\\r\\n--"+boundary+"--\\r\\n").encode())
+        req=request.Request("http://127.0.0.1:5173/api/v1/me/orders/"+order_id+"/payment",
+            data=binary,method="POST",headers={"Content-Type":"multipart/form-data; boundary="+boundary,
+            csrf["headerName"]:csrf["token"],"Accept":"application/json"})
+        try:
+            with owner.opener.open(req,timeout=20) as response:
+                status=response.status;receipt=json.load(response)
+        except error.HTTPError as ex:
+            status=ex.code;receipt=json.loads(ex.read())
+    else:
+        status,receipt=owner.call("/me/orders/"+order_id+"/payment",form)
     expect(status,200,"customer submits payment claim")
     assert receipt["order"]["paymentStatus"]=="PENDING_CONFIRMATION"
     status,repeat=owner.call("/me/orders/"+order_id+"/payment",form)
@@ -125,7 +143,14 @@ def main():
         "submissionId":first,"fundsConfirmed":False,"notes":"No bank settlement in CI"})
     expect(status,200,"reject claim")
     assert rejected["order"]["paymentStatus"]=="REJECTED"
-    second=pay(owner,order_id,amount,"GCASH-ACCEPT-"+suffix)
+    second=pay(owner,order_id,amount,"GCASH-ACCEPT-"+suffix,with_proof=True)
+    status,mime,data=a.binary("/admin/orders/"+order_id+"/payments/"+second+"/proof")
+    expect(status,200,"admin private proof access")
+    assert mime=="image/png" and data.startswith(bytes.fromhex("89504e47"))
+    status,_,_=owner.binary("/me/orders/"+order_id+"/payments/"+second+"/proof")
+    expect(status,200,"buyer can read own payment proof")
+    status,_,_=wrong.binary("/me/orders/"+order_id+"/payments/"+second+"/proof")
+    expect(status,404,"other customer cannot read payment proof")
     verify(a,order_id,second)
     status,_=a.call("/admin/orders/"+order_id+"/ready-to-ship",{})
     expect(status,409,"cannot ship without allocated QA-passed cards")
