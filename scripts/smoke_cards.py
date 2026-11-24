@@ -75,7 +75,7 @@ def main():
     status,mime,qr=admin.binary("/admin/cards/"+id1+"/qr")
     expect(status,200,"download exact card QR")
     assert mime=="image/png" and qr.startswith(bytes.fromhex("89504e470d0a1a0a"))
-    status,_=a.call("/admin/cards/"+id1+"/qr")
+    status,_,_=a.binary("/admin/cards/"+id1+"/qr")
     expect(status,403,"customer cannot retrieve admin QR")
     qa_path="/admin/cards/"+id1+"/qa"
     status,_=admin.call(qa_path,{"testType":"NFC_READBACK","passed":True,"observedUrl":"https://malicious.example/"})
@@ -134,7 +134,7 @@ def main():
     status,mime,qr_a=a.binary("/me/cards/"+id1+"/qr")
     expect(status,200,"owner QR access")
     assert mime=="image/png" and qr_a==qr
-    status,_=b.call("/me/cards/"+id1+"/qr")
+    status,_,_=b.binary("/me/cards/"+id1+"/qr")
     expect(status,404,"other owner cannot retrieve QR")
     status,_=b.call("/me/cards/"+id1+"/disable",{"status":"LOST"})
     expect(status,404,"other owner cannot disable")
