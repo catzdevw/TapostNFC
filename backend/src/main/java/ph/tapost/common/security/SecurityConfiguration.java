@@ -25,8 +25,10 @@ public class SecurityConfiguration {
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
                     "/api/v1/auth/verify-email", "/api/v1/auth/verification/resend",
                     "/api/v1/auth/password/forgot", "/api/v1/auth/password/reset", "/api/v1/orders").permitAll()
+                .requestMatchers(HttpMethod.GET, "/t/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/profiles/**").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/activations/**").hasRole("CUSTOMER")
                 .requestMatchers("/api/v1/me/**").hasRole("CUSTOMER")
                 .requestMatchers("/api/v1/auth/**", "/api/v1/customer/**").authenticated()
                 .anyRequest().denyAll())

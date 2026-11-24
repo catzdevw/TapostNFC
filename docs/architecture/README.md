@@ -34,3 +34,11 @@ Before public launch, implement a retention/deletion policy for old tokens, rate
 Flyway V4 introduces `profiles`, `profile_links` and `profile_assets`; it preserves V1–V3 and the order-bound `assets` table. One `profiles.owner_user_id` is unique per customer; links belong to a profile and have a stable stored display order. Fields have separate publication flags and the backend produces dedicated private and public DTOs.
 
 A future NFC card must associate its immutable public token with `profiles.id`, **not with mutable profiles.slug**. Profile media uses non-guessable object keys and is proxied by the backend after publication or owner authorization. See [profile design](../profiles/README.md).
+
+## TAPOST-004 — Card domain and physical identity
+
+V5 adds `inventory_batches`, `cards`, `card_activations`, `card_qa_events`, `card_events` and `card_activation_attempts`. Domain code is in `ph.tapost.cards` and uses transactional JDBC row locking for enrollment, QA and activation. A database BEFORE UPDATE trigger rejects changes to issued token, canonical URL, reference, chip type and original inventory batch.
+
+The permanent `/t/{token}` endpoint is server-side with cache disabled. Public resolver reads `cards.profile_id` (immutable UUID), validates card ACTIVE and profile PUBLISHED, then redirects to the current slug. No slug is stored in the NFC card. Audit tables retain actor, state change and relevant QA result without the private invitation secret. Hashed token comparison, expiry, recipient verification and serialized database locks guard single-use activation.
+
+This is a **demo-only domain** until TAPOST-005 adds checked payment and fulfillment authorization. The `prod` profile refuses issuance irrespective of the demo flag, and default flags are disabled. See the [physical SOP](../cards/README.md).

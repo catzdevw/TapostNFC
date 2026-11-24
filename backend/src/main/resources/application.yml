@@ -61,3 +61,10 @@ tapost:
     region: ${TAPOST_S3_REGION:us-east-1}
     bucket: ${TAPOST_S3_BUCKET:tapost-artwork}
     create-bucket: ${TAPOST_S3_CREATE_BUCKET:false}
+
+  cards:
+    # No production issuance until verified-domain ownership and TAPOST-005 payment gates.
+    demo-enabled: ${TAPOST_CARD_DEMO_ENABLED:false}
+    public-base-url: ${TAPOST_CARD_BASE_URL:}
+    approved-host: ${TAPOST_CARD_APPROVED_HOST:}
+    invitation-hours: ${TAPOST_CARD_INVITATION_HOURS:48}

@@ -207,3 +207,31 @@ Each phase must have working backend, database, permission checks, automated tes
 
 **Source:** TAPOST Complete Product Requirements & System Build Blueprint v1.0.  
 **Document purpose:** System design and developer orientation; no application functionality is claimed to exist yet.
+
+## TAPOST-004 — NFC card and activation flow
+
+```mermaid
+flowchart TD
+    A[Admin registers demo NTAG213 batch] --> B[Allocate immutable 128-bit card token]
+    B --> C[Store canonical URL and generate exact QR]
+    C --> D[Reserve and print blank card]
+    D --> E[Write URL with NFC Tools]
+    E --> F[Record independent NFC readback and QR scan]
+    F --> G{Both match URL in current QA cycle?}
+    G -- No --> H[Record QA failure and rework]
+    H --> E
+    G -- Yes --> I[Pass final QA]
+    I --> J[Issue 48-hour email-bound private invitation]
+    J --> K[Customer signs in and verifies email]
+    K --> L{Same email and unused invitation?}
+    L -- No --> M[Reject without revealing owner]
+    L -- Yes --> N[Customer confirms primary profile ownership]
+    N --> O[Consume invitation and activate card]
+    O --> P[Visitor taps NFC or scans QR]
+    P --> Q[Server resolves permanent token]
+    Q --> R{ACTIVE card and PUBLISHED profile?}
+    R -- No --> S[Neutral unavailable 404]
+    R -- Yes --> T[302 to current profile slug]
+```
+
+Physical card token is a public locator, never an ownership credential. TAPOST-004 permits **demo** provisioning only; verified payment and shipping controls belong to TAPOST-005.

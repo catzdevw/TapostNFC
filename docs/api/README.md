@@ -138,3 +138,49 @@ For PATCH, use the current numeric `version` from `GET /me/profile`. The server 
 Publication requires an email-verified customer, a display name, visible professional title and at least one visible contact action (contact email, phone, website or link). A suspended profile cannot be self-republished.
 
 The original `/t/{publicToken}` NFC card resolver remains reserved for TAPOST-004. The public profile UUID persists across slug changes.
+
+## TAPOST-004 — Card issuance, QA and activation (additive)
+
+All JSON routes except the public resolver begin with `/api/v1`. ADMIN paths require `ROLE_ADMIN`; customer paths require `ROLE_CUSTOMER`. POST requires the existing CSRF/session header. Raw activation secrets are never in any administrator response or logs.
+
+| Method | Path | Role | Request |
+|---|---|---|---|
+| POST | `/admin/cards/batches` | ADMIN | `{"reference":"BATCH-001","supplier":"Test Supplier","quantityReceived":10}` |
+| GET | `/admin/cards/batches` | ADMIN | Latest 100 batches |
+| POST | `/admin/cards` | ADMIN | `{"batchId":"<uuid>","demo":true}` (demo only) |
+| GET | `/admin/cards?page=0&size=20` | ADMIN | Pageable, size 1–100 |
+| GET | `/admin/cards/{id}` | ADMIN | Card, status history and QA results |
+| GET | `/admin/cards/{id}/qr` | ADMIN | Private `image/png` attachment |
+| POST | `/admin/cards/{id}/provisioning` | ADMIN | `{"action":"RESERVE","notes":"..."}`; actions: RESERVE, PRINT, ENCODE, REWORK, FINAL_PASS |
+| POST | `/admin/cards/{id}/qa` | ADMIN | `{"testType":"NFC_READBACK","passed":true,"observedUrl":"<exact card URL>","notes":"..."}` |
+| POST | `/admin/cards/{id}/issue-activation` | ADMIN | `{"email":"customer@example.test"}` (issues/reissues) |
+| POST | `/admin/cards/{id}/revoke-activation` | ADMIN | Empty JSON; returns card to QA_PASSED |
+| POST | `/admin/cards/{id}/disable` | ADMIN | `{"status":"DISABLED"\|"LOST"\|"REPLACED"}` |
+| POST | `/activations/preview` | CUSTOMER | `{"token":"<private invitation secret>"}` |
+| POST | `/activations/redeem` | verified CUSTOMER | `{"token":"<private invitation secret>"}` |
+| GET | `/me/cards` | CUSTOMER | Only authenticated owner's linked cards |
+| GET | `/me/cards/{id}/qr` | card owner | Active card QR PNG |
+| POST | `/me/cards/{id}/disable` | card owner | `{"status":"LOST"\|"DISABLED"}` |
+| GET | **`/t/{publicToken}`** | PUBLIC | 302 to current published /p/{slug} or neutral 404 |
+
+Card JSON:
+```json
+{
+  "id":"<immutable UUID>",
+  "reference":"TP-<random reference>",
+  "batchReference":"BATCH-001",
+  "chipType":"NTAG213",
+  "canonicalUrl":"http://127.0.0.1:5173/t/<random token>",
+  "status":"IN_STOCK",
+  "demo":true,
+  "orderId":null,"ownerId":null,"profileId":null,
+  "createdAt":"2026-11-24T00:00:00Z","activatedAt":null,"qaCycle":0,"version":0
+}
+```
+The above is a **shape example**, not a real issued card. Permanent `canonicalUrl` and public token are immutable; the future NFC resolver looks up `profileId` UUID, not the mutable profile slug.
+
+State machine: `IN_STOCK → RESERVED → PRINTED → ENCODED → QA_PASSED → ASSIGNED → ACTIVE`. `REWORK` on encoded/QA-passed returns to ENCODED and invalidates current-cycle QA evidence. Separate NFC and QR matching observations are needed for FINAL_PASS. `DISABLED`, `LOST`, `REPLACED` are terminal. Assignment status represents an **invited recipient**, not an authenticated owner until redemption.
+
+Typical errors: 400 invalid input/QR mismatch/invitation, 403 forbidden/CSRF/unverified or wrong recipient, 404 unknown/other-owner card, 409 invalid transition, batch full, missing profile or concurrent change, 429 rate limit, 503 issuance disabled or invalid canonical domain. Never use a public card token for activation.
+
+V6 hardens audit tables as append-only and makes invitation identity/nonextendable expiry, assigned ownership and terminal card statuses immutable at database level.
