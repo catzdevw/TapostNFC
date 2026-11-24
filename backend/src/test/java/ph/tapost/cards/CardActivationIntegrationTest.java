@@ -83,6 +83,20 @@ class CardActivationIntegrationTest {
         var claimed=cards.redeem(fixture.owner,newSecret,"ci-reissued");
         assertThat(claimed.status()).isEqualTo("ACTIVE");
     }
+    @Test void wrongOrUnverifiedRecipientCannotRedeem(){
+        Setup fixture=prepare();
+        String secret=send(fixture);
+        String other="not-recipient-"+UUID.randomUUID()+"@example.invalid";
+        UserAccount outsider=new UserAccount(other,"Other Owner","not-used-for-login");
+        outsider.verifyEmail();
+        users.saveAndFlush(outsider);
+        assertThatThrownBy(()->cards.preview(other,secret,"ci-email-mismatch"))
+            .isInstanceOf(ApiFailure.class).hasMessageContaining("Sign in using the email");
+        db.update("update users set email_verified_at=null,account_status='PENDING_VERIFICATION' where email=?",fixture.owner);
+        assertThatThrownBy(()->cards.redeem(fixture.owner,secret,"ci-unverified"))
+            .isInstanceOf(ApiFailure.class).hasMessageContaining("Verify your account email");
+        assertThat(cards.detail(fixture.admin,fixture.card.id()).card().status()).isEqualTo("ASSIGNED");
+    }
     @Test void oneOfTwoConcurrentClaimsWins(){
         Setup fixture=prepare();
         String secret=send(fixture);

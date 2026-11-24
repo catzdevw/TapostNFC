@@ -182,3 +182,5 @@ The above is a **shape example**, not a real issued card. Permanent `canonicalUr
 State machine: `IN_STOCK → RESERVED → PRINTED → ENCODED → QA_PASSED → ASSIGNED → ACTIVE`. `REWORK` on encoded/QA-passed returns to ENCODED and invalidates current-cycle QA evidence. Separate NFC and QR matching observations are needed for FINAL_PASS. `DISABLED`, `LOST`, `REPLACED` are terminal. Assignment status represents an **invited recipient**, not an authenticated owner until redemption.
 
 Typical errors: 400 invalid input/QR mismatch/invitation, 403 forbidden/CSRF/unverified or wrong recipient, 404 unknown/other-owner card, 409 invalid transition, batch full, missing profile or concurrent change, 429 rate limit, 503 issuance disabled or invalid canonical domain. Never use a public card token for activation.
+
+V6 hardens audit tables as append-only and makes invitation binding/expiry, assigned ownership and terminal card statuses immutable at database level.

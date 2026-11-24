@@ -17,7 +17,7 @@ class DatabaseMigrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired Flyway flyway;
 
-    @Test void databaseStartsAndV5MigrationIsApplied() {
+    @Test void databaseStartsAndV6MigrationIsApplied() {
         Integer tableCount = jdbc.queryForObject(
             "select count(*) from information_schema.tables where table_schema = 'public' and table_name = 'schema_metadata'",
             Integer.class);
@@ -29,6 +29,6 @@ class DatabaseMigrationTest {
         assertThat(migrationCount).isEqualTo(1);
 
         assertThat(flyway.info().current()).isNotNull();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
     }
 }
