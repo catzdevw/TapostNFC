@@ -83,10 +83,10 @@ def pay(owner,order_id,amount,ref,with_proof=False):
         expect(status,200,"payment proof csrf")
         png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==")
         boundary="----tapost-finance-"+uuid.uuid4().hex
-        binary=(("--"+boundary+"\\r\\nContent-Disposition: form-data; name=\\\"payment\\\"\\r\\nContent-Type: application/json\\r\\n\\r\\n").encode()
-            +json.dumps(form).encode()+b"\\r\\n"
-            +("--"+boundary+"\\r\\nContent-Disposition: form-data; name=\\\"proof\\\"; filename=\\\"receipt.png\\\"\\r\\nContent-Type: image/png\\r\\n\\r\\n").encode()
-            +png+("\\r\\n--"+boundary+"--\\r\\n").encode())
+        binary=(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"payment\"\r\nContent-Type: application/json\r\n\r\n").encode()
+            +json.dumps(form).encode()+b"\r\n"
+            +("--"+boundary+"\r\nContent-Disposition: form-data; name=\"proof\"; filename=\"receipt.png\"\r\nContent-Type: image/png\r\n\r\n").encode()
+            +png+("\r\n--"+boundary+"--\r\n").encode())
         req=request.Request("http://127.0.0.1:5173/api/v1/me/orders/"+order_id+"/payment",
             data=binary,method="POST",headers={"Content-Type":"multipart/form-data; boundary="+boundary,
             csrf["headerName"]:csrf["token"],"Accept":"application/json"})
