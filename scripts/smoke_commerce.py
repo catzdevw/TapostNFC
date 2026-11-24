@@ -41,7 +41,7 @@ def claim_token(email,reference):
         if email.lower() not in str(m.get("To","")).lower() or "Link your TAPOST order "+reference not in str(m.get("Subject","")):continue
         with request.urlopen(MAILPIT+"/message/"+m["ID"],timeout=8) as stream:
             body=json.load(stream)["Text"]
-        match=re.search(r"/dashboard/orders\\?claim=([A-Za-z0-9_-]+)",body)
+        match=re.search(r"/dashboard/orders\?claim=([A-Za-z0-9_-]+)",body)
         if match:return match.group(1)
     raise AssertionError("private claim email not captured")
 
