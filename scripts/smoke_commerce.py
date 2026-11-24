@@ -102,7 +102,7 @@ def pay(owner,order_id,amount,ref,with_proof=False):
     status,repeat=owner.call("/me/orders/"+order_id+"/payment",form)
     expect(status,200,"same idempotency key returns existing claim")
     assert len(repeat["payments"])==len(receipt["payments"])
-    return receipt["payments"][0]["id"]
+    return receipt["payments"][0]["id"],key
 
 def verify(a,order_id,sub):
     status,_=a.call("/admin/orders/"+order_id+"/verify-payment",{
@@ -135,7 +135,7 @@ def main():
         "method":"GCASH","reference":"BAD-"+suffix,"amountCentavos":amount-1,
         "idempotencyKey":str(uuid.uuid4())})
     expect(status,400,"wrong amount rejected")
-    first=pay(owner,order_id,amount,"GCASH-REJECT-"+suffix)
+    first,_=pay(owner,order_id,amount,"GCASH-REJECT-"+suffix)
     status,_=owner.call("/admin/orders/"+order_id+"/verify-payment",{
         "submissionId":first,"fundsConfirmed":True})
     expect(status,403,"buyer cannot verify payment")
@@ -143,7 +143,7 @@ def main():
         "submissionId":first,"fundsConfirmed":False,"notes":"No bank settlement in CI"})
     expect(status,200,"reject claim")
     assert rejected["order"]["paymentStatus"]=="REJECTED"
-    second=pay(owner,order_id,amount,"GCASH-ACCEPT-"+suffix,with_proof=True)
+    second,paid_key=pay(owner,order_id,amount,"GCASH-ACCEPT-"+suffix,with_proof=True)
     status,mime,data=a.binary("/admin/orders/"+order_id+"/payments/"+second+"/proof")
     expect(status,200,"admin private proof access")
     assert mime=="image/png" and data.startswith(bytes.fromhex("89504e47"))
@@ -244,8 +244,12 @@ def main():
     refund_ref=inquiry(owner_email,1)
     refund_id=find_order(a,refund_ref)
     claim(owner,refund_ref,refund_id)
-    refund_amount=quote_approve(a,refund_id,10000,1)
-    sub=pay(owner,refund_id,refund_amount,"GCASH-REFUND-"+suffix)
+    refund_amount=quote_approve(a,refund_id,24800,1)
+    status,_=owner.call("/me/orders/"+refund_id+"/payment",{
+        "method":"GCASH","reference":"GCASH-ACCEPT-"+suffix,
+        "amountCentavos":refund_amount,"idempotencyKey":paid_key})
+    expect(status,409,"cross-order payment idempotency key must be rejected")
+    sub,_=pay(owner,refund_id,refund_amount,"GCASH-REFUND-"+suffix)
     verify(a,refund_id,sub)
     status,_=a.call("/admin/orders/"+refund_id+"/refund",{
         "notes":"CI simulated refund","confirmedExternally":False})

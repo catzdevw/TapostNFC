@@ -206,15 +206,18 @@ public class OrderOperationsService {
     public CommerceDtos.OrderDetail submitPayment(String principal,UUID id,CommerceDtos.Payment request,MultipartFile proof){
         UUID actor=customer(principal);var o=locked(id);
         if(!actor.equals(o.ownerId()))throw fail(HttpStatus.NOT_FOUND,"ORDER_NOT_FOUND","Order not found.");
-        var prior=db.query("select id,method,payment_reference,claimed_centavos from payment_submissions where idempotency_key=?",
-            (rs,n)->new Object[]{(UUID)rs.getObject(1),rs.getString(2),rs.getString(3),rs.getLong(4)},
-            request.idempotencyKey());
+        var prior=db.query("select order_id,customer_user_id,quotation_version,method,payment_reference,"+
+            "claimed_centavos from payment_submissions where idempotency_key=?",
+            (rs,n)->new Object[]{(UUID)rs.getObject(1),(UUID)rs.getObject(2),rs.getInt(3),
+                rs.getString(4),rs.getString(5),rs.getLong(6)},request.idempotencyKey());
         if(!prior.isEmpty()){
             Object[] p=prior.get(0);
-            if(p[1].equals(request.method()) && p[2].equals(request.reference().strip()) &&
-                ((Long)p[3])==request.amountCentavos())
+            if(id.equals(p[0]) && actor.equals(p[1]) && ((Integer)p[2])==o.quoteVersion() &&
+                p[3].equals(request.method()) && p[4].equals(request.reference().strip()) &&
+                ((Long)p[5])==request.amountCentavos())
                 return detail(principal,id,false);
-            throw fail(HttpStatus.CONFLICT,"IDEMPOTENCY_CONFLICT","The payment request key was used for other details.");
+            throw fail(HttpStatus.CONFLICT,"IDEMPOTENCY_CONFLICT",
+                "This key already belongs to a different payment, customer, order or quotation.");
         }
         must(o.fulfillmentStatus().equals("AWAITING_PAYMENT") &&
             Set.of("UNPAID","REJECTED").contains(o.paymentStatus()) && o.totalCentavos()!=null,
@@ -412,6 +415,9 @@ public class OrderOperationsService {
                 "where card_id=? and released_at is null",actor,card);
             db.update("insert into order_allocation_events(id,order_id,card_id,actor_user_id,action) values(?,?,?,?,'RELEASED')",
                 UUID.randomUUID(),id,card,actor);
+            db.update("insert into card_events(id,card_id,actor_user_id,event_type,previous_status,next_status,details) "+
+                "values(?,?,?,'CANCELLED_ORDER_RELEASE','RESERVED','IN_STOCK','Unprinted reservation released by cancellation')",
+                UUID.randomUUID(),card,actor);
         }
         update(id,"fulfillment_status","CANCELLED",o.fulfillmentStatus());
         event(id,actor,"ORDER_CANCELLED",o.fulfillmentStatus(),"CANCELLED",input.notes());
