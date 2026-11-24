@@ -212,6 +212,11 @@ export function CustomerDashboard() {
       <ProfileSummary/>
     </div>
     <div className="mt-7 rounded-3xl border border-neutral-200 p-7">
+      <h2 className="text-xl font-semibold">My orders and payment tracking</h2>
+      <p className="mt-3 text-sm leading-7 text-neutral-600">Securely link guest inquiries, view quotation and payment statuses, and track shipping and delivery.</p>
+      <Link to="/dashboard/orders" className="btn-primary mt-5">My orders →</Link>
+    </div>
+    <div className="mt-7 rounded-3xl border border-neutral-200 p-7">
       <h2 className="text-xl font-semibold">Your NFC cards</h2>
       <p className="mt-3 text-sm leading-7 text-neutral-600">View activated cards, manage public links and report a lost card. Only email-bound invitations can activate ownership.</p>
       <Link to="/dashboard/cards" className="btn-primary mt-5">Manage my cards ↗</Link>

@@ -349,7 +349,6 @@ export function CustomerOrdersPage(){
   const [method,setMethod]=useState(''),[paymentReference,setPaymentReference]=useState('')
   const [proof,setProof]=useState<File|null>(null),[methods,setMethods]=useState<string[]>([])
   const [instructions,setInstructions]=useState('')
-  const navigate=useNavigate()
   const reload=useCallback(async()=>setRows(await api.get<CustomerOrder[]>('/me/orders')),[])
   useEffect(()=>{
     void reload().catch(()=>setError('Unable to load orders.'))
