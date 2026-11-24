@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/SiteLayout'
 import { FAQPage, HomePage, HowItWorksPage, PolicyPage, ProductsPage, SupportPage } from './pages/PublicPages'
 import { OrderPage } from './pages/OrderPage'
-import { OperationsDashboard, AdminOrdersPage, AdminOrderDetailPage, AdminInventoryPage, CustomerOrdersPage } from './pages/CommercePages'
+import { OperationsDashboard, AdminOrdersPage, AdminOrderDetailPage, AdminInventoryPage, CustomerOrdersPage, OrderClaimLandingPage } from './pages/CommercePages'
 import { AdminCardsPage, MyCardsPage, ActivatePage } from './pages/CardPages'
 import { ProfileEditor, ProfilePreviewPage, PublicProfilePage } from './pages/ProfilePages'
 import { RegisterPage, LoginPage, VerifyEmailPage, ForgotPasswordPage,
@@ -24,6 +24,7 @@ export default function App() {
     <Route path="/privacy" element={<PolicyPage kind="privacy"/>}/>
     <Route path="/terms" element={<PolicyPage kind="terms"/>}/>
     <Route path="/order" element={<OrderPage/>}/>
+    <Route path="/claim-order" element={<OrderClaimLandingPage/>}/>
     <Route path="/register" element={<RegisterPage/>}/>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/admin/login" element={<LoginPage admin/>}/>

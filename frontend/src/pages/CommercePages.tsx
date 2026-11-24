@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SiteLayout } from '../components/SiteLayout'
+import { useAuth } from '../auth/AuthContext'
 import { api, ApiError, csrfToken } from '../lib/api'
 import type { OrderDetail, OrderRow, Page, Metrics, StockRow, CustomerOrder, PaymentRow } from './CommerceTypes'
 import { peso, pretty } from './CommerceTypes'
@@ -353,8 +354,12 @@ export function CustomerOrdersPage(){
     void reload().catch(()=>setError('Unable to load orders.'))
     void api.get<{methods:string[];instructions:string}>('/me/orders/payment-config')
       .then(p=>{setMethods(p.methods);setInstructions(p.instructions)}).catch(()=>{})
-    const token=new URLSearchParams(window.location.search).get('claim')
-    if(token){setSecret(token);window.history.replaceState(null,'','/dashboard/orders')}
+    const token=new URLSearchParams(window.location.search).get('claim') ||
+      sessionStorage.getItem('tapost:pending-order-claim')
+    if(token&&/^[A-Za-z0-9_-]{43}$/.test(token)){
+      setSecret(token);sessionStorage.removeItem('tapost:pending-order-claim')
+      window.history.replaceState(null,'','/dashboard/orders')
+    }
   },[reload])
   async function run(action:()=>Promise<void>){
     setBusy(true);setError('');setMessage('')
@@ -458,4 +463,29 @@ export function CustomerOrdersPage(){
       </div>
     </div>
   </Frame>
+}
+
+/** The one-time claim secret travels in a URL fragment, never an HTTP query. */
+export function OrderClaimLandingPage(){
+  const {account,loading}=useAuth()
+  const navigate=useNavigate()
+  useEffect(()=>{
+    const secret=window.location.hash.slice(1)
+    if(/^[A-Za-z0-9_-]{43}$/.test(secret)){
+      sessionStorage.setItem('tapost:pending-order-claim',secret)
+    }
+    window.history.replaceState(null,'','/claim-order')
+    if(account?.role==='CUSTOMER' && !loading) navigate('/dashboard/orders',{replace:true})
+  },[account?.role,loading,navigate])
+  return <SiteLayout><main className="container-pad flex min-h-[60vh] items-center justify-center py-16">
+    <section className="w-full max-w-xl rounded-3xl border border-neutral-200 p-8">
+      <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Private TAPOST order link</p>
+      <h1 className="mt-3 text-3xl font-semibold">Confirm your order securely</h1>
+      <p className="mt-4 text-sm leading-7 text-neutral-600">Sign in with the verified account that received this link, then explicitly confirm ownership. The claim secret is held only in this browser tab.</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/login" className="btn-primary">Sign in</Link>
+        <Link to="/dashboard/orders" className="btn-outline">Review my order link</Link>
+      </div>
+    </section>
+  </main></SiteLayout>
 }

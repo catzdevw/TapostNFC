@@ -83,7 +83,8 @@ export function LoginPage({ admin=false }: { admin?:boolean }) {
       clearCsrf();await auth.refresh()
       // Invitation remains tab-scoped during sign-in; return to explicit confirmation.
       const pending=typeof sessionStorage!=='undefined' && !!sessionStorage.getItem('tapost:pending-activation')
-      navigate(user.role==='ADMIN'?'/admin':pending?'/activate':'/dashboard',{replace:true})
+      const pendingOrder=typeof sessionStorage!=='undefined' && !!sessionStorage.getItem('tapost:pending-order-claim')
+      navigate(user.role==='ADMIN'?'/admin':pending?'/activate':pendingOrder?'/dashboard/orders':'/dashboard',{replace:true})
     })
   }
   return <AuthFrame title={admin?'Administrator sign in':'Welcome back'} subtitle={admin?'Access to TAPOST operations is restricted to authorized administrators.':'Sign in to your secure customer account.'}>

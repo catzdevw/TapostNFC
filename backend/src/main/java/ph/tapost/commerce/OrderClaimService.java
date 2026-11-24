@@ -54,8 +54,8 @@ public class OrderClaimService {
                 message.setSubject("Link your TAPOST order "+reference.strip().toUpperCase(Locale.ROOT)+" securely");
                 message.setText("Open this private link while signed into your verified TAPOST account. "+
                     "It expires in 24 hours and works once.\n\n"+
-                    UriComponentsBuilder.fromUriString(base+"/dashboard/orders")
-                        .queryParam("claim",secret).build().encode().toUriString()+
+                    UriComponentsBuilder.fromUriString(base+"/claim-order")
+                        .fragment(secret).build().toUriString()+
                     "\n\nIgnore if you did not request this. Never share the token.");
                 sender.send(message);
             }
