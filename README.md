@@ -11,9 +11,9 @@ TAPOST is a focused NFC business-card platform. Blank NTAG213 cards are purchase
 | TAPOST-003 | Owner-scoped editable digital profiles, publication, public links, vCard and private avatar media | Merged into `main` |
 | TAPOST-004 | Permanent NFC card identities, QR generation, demo inventory, NFC/QR QA history and email-bound activation | Merged into `main` |
 | TAPOST-005 | Quotations, manual payment review, non-demo allocation, fulfillment, order tracking and audit history | Merged into `main`, post-merge CI passed |
-| **TAPOST-006** | **HTTPS gateway, safe production config, crawler-visible social cards, monitoring, recovery and physical pilot checklists** | **In progress in [draft PR #6](https://github.com/catzdevw/TapostNFC/pull/6), not merged or deployed** |
+| **TAPOST-006** | **HTTPS gateway, safe production config, crawler-visible social cards, monitoring, recovery and physical pilot checklists** | **Merged into `main` ([PR #6](https://github.com/catzdevw/TapostNFC/pull/6)), not commercially deployed** |
 
-The **current default branch includes TAPOST-005** following its approved merge and successful [post-merge CI](https://github.com/catzdevw/TapostNFC/actions/runs/45318677913). TAPOST-006 is being developed on an isolated draft PR and is **not commercially deployed**.
+The **current default branch includes TAPOST-006** following the merge of [PR #6](https://github.com/catzdevw/TapostNFC/pull/6). TAPOST-006 is **not commercially deployed** yet.
 
 ### Product features
 
@@ -76,7 +76,7 @@ cd backend
 mvn -B verify
 ```
 
-GitHub Actions workflows `ci.yml` and `phase1.yml` validate the frontend, Java, PostgreSQL/Flyway, security/ownership, and live Vite-to-Spring HTTP flows. Since TAPOST-005, `scripts/smoke_commerce.py` also validates order claim, payment verification, private proof, reserved stock, QA, shipping, delivery and refund checks with simulated approvals.
+GitHub Actions workflows `ci.yml`, `phase1.yml` and `launch-readiness.yml` validate the frontend, Java, PostgreSQL/Flyway, security/ownership, launch-readiness checks and live Vite-to-Spring HTTP flows. Since TAPOST-005, `scripts/smoke_commerce.py` also validates order claim, payment verification, private proof, reserved stock, QA, shipping, delivery and refund checks with simulated approvals.
 
 **TAPOST-005 verified before merge and reconfirmed by post-merge CI:**
 [standard CI](https://github.com/catzdevw/TapostNFC/actions/runs/45311014032) and
@@ -90,12 +90,12 @@ TAPOST-005's commercial issuance remains **OFF by default**. The independent fla
 
 Release prerequisites include approved business and legal policies, verified payment destination, customer support and shipping/refund procedures, domain ownership/renewal, trusted HTTPS reverse proxy, secured SMTP/private object storage, backups and restore tests, logging and monitoring, and **actual Android/iPhone NFC plus printed QR verification**. The historic GitGuardian incident 37217747 still needs a formal disposition even though current PR checks passed.
 
-**TAPOST-006 merge sequence:** review draft PR #6 and require passing CI/E2E, explicit authorized approval, then merge intentionally. Never automatically enable commercial issuance or mistake software staging for real-world pilot acceptance.
+**TAPOST-006 deployment gate:** merging PR #6 into `main` does not enable commercial issuance. Require passing CI/E2E and explicit authorized approval before any production deployment, and never mistake software staging for real-world pilot acceptance.
 
 See [operations](docs/operations/README.md), [product boundaries](docs/product/README.md) and [manual payment/fulfillment SOP](docs/commerce/README.md).
 
-## TAPOST-006 — Production infrastructure and controlled pilot (draft PR)
+## TAPOST-006 — Production infrastructure and controlled pilot
 
-[Draft PR #6](https://github.com/catzdevw/TapostNFC/pull/6) adds a real same-origin Nginx HTTPS gateway and container templates, an independent `prod` startup validation, bounded request correlation, and backend-rendered `/p/{slug}` social metadata/public pages that work for non-JavaScript crawlers. Only published, visibility-filtered data is rendered; nonpublished profiles return a neutral `noindex` response. This is a separate deployment design, **not evidence of live verified hosting**.
+[PR #6](https://github.com/catzdevw/TapostNFC/pull/6) added a real same-origin Nginx HTTPS gateway and container templates, an independent `prod` startup validation, bounded request correlation, and backend-rendered `/p/{slug}` social metadata/public pages that work for non-JavaScript crawlers. Only published, visibility-filtered data is rendered; nonpublished profiles return a neutral `noindex` response. This is a separate deployment design, **not evidence of live verified hosting**.
 
 Read the [production deployment guide](docs/operations/production-deployment.md), [backup/restore procedure](docs/operations/backup-restore.md), [physical device pilot checklist](docs/pilot/README.md) and [blank release authorization form](docs/pilot/launch-gates.md). All hardware, domain, provider, paid-customer, legal, and operator approval steps remain external and uncompleted until real evidence is supplied.
