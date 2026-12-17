@@ -20,8 +20,8 @@ public class CardEmailDelivery {
             .queryParam("token",rawSecret).build().encode().toUriString();
         SimpleMailMessage mail=new SimpleMailMessage();
         mail.setFrom(from);mail.setTo(recipient);
-        mail.setSubject("Activate your TAPOST card "+reference);
-        mail.setText("You have been invited to activate TAPOST card "+reference+
+        mail.setSubject("Activate your StraightUp card "+reference);
+        mail.setText("You have been invited to activate StraightUp card "+reference+
             ". Sign in using this email address, verify it, and explicitly confirm ownership.\n\n"+
             url+"\n\nThe invitation is single-use and expires. Scanning the NFC card never activates ownership. "+
             "If unexpected, ignore this email.");

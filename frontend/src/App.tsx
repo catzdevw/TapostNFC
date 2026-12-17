@@ -11,7 +11,7 @@ import { RegisterPage, LoginPage, VerifyEmailPage, ForgotPasswordPage,
 function ComingSoon({subject}: {subject:string}) {
   return <SiteLayout><div className="container-pad py-24"><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Reserved for a future phase</p>
     <h1 className="mt-5 text-4xl font-semibold tracking-tight">{subject}</h1>
-    <p className="mt-5 max-w-xl text-sm leading-8 text-neutral-600">This feature is reserved for future TAPOST development.</p>
+    <p className="mt-5 max-w-xl text-sm leading-8 text-neutral-600">This feature is reserved for future StraightUp development.</p>
   </div></SiteLayout>
 }
 export default function App() {

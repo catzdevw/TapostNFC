@@ -45,7 +45,7 @@ export function OrderPage() {
     <div className="w-full max-w-xl rounded-[26px] border border-neutral-200 p-8 text-center sm:p-12" role="status">
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-neutral-950 text-2xl text-white" aria-hidden>✓</span>
       <h1 className="mt-7 text-3xl font-semibold tracking-tight">Inquiry received.</h1>
-      <p className="mt-4 text-sm leading-7 text-neutral-600">TAPOST has received your request for review. It is not a confirmed purchase or payment.</p>
+      <p className="mt-4 text-sm leading-7 text-neutral-600">StraightUp has received your request for review. It is not a confirmed purchase or payment.</p>
       <div className="mt-7 rounded-2xl bg-neutral-100 px-7 py-6"><p className="text-xs uppercase tracking-widest text-neutral-500">Your reference number</p>
         <p className="mt-2 break-all text-2xl font-bold">{receipt.reference}</p>
         <p className="mt-2 text-sm text-neutral-500">{receipt.fulfillmentStatus} · {receipt.paymentStatus}</p></div>
@@ -56,7 +56,7 @@ export function OrderPage() {
   const label=(id:string,title:string,required=true)=> <label className="form-label" htmlFor={id}>{title}{required?' *':''}</label>
   const fieldError=(name:string)=> fieldErrors[name]?<p className="form-error" role="alert">{fieldErrors[name]}</p>:null
   return <SiteLayout><div className="container-pad max-w-5xl py-16 sm:py-24">
-    <SectionIntro eyebrow="Request a quote" title="Let's create your TAPOST card.">Tell us what you need. We’ll review your inquiry before confirming customization, pricing, availability and payment instructions.</SectionIntro>
+    <SectionIntro eyebrow="Request a quote" title="Let's create your StraightUp card.">Tell us what you need. We’ll review your inquiry before confirming customization, pricing, availability and payment instructions.</SectionIntro>
     <div className="mt-10 rounded-[26px] border border-neutral-200 p-6 sm:p-10">
       {error&&<div role="alert" className="mb-7 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
       <form onSubmit={submit} className="space-y-10">
@@ -70,12 +70,12 @@ export function OrderPage() {
         </section>
         <section><h2 className="mb-6 border-b border-neutral-200 pb-4 text-lg font-semibold">Card details</h2>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div>{label('order-product','Product')}<select className="form-field" id="order-product" value={form.productCode} onChange={e=>update('productCode',e.target.value)}><option value="TAPOST_STANDARD">TAPOST Standard NFC Card — Request a Quote</option></select></div>
+            <div>{label('order-product','Product')}<select className="form-field" id="order-product" value={form.productCode} onChange={e=>update('productCode',e.target.value)}><option value="TAPOST_STANDARD">StraightUp Standard NFC Card — Request a Quote</option></select></div>
             <div>{label('order-qty','Quantity')}<input className="form-field" id="order-qty" type="number" min={1} max={100} required value={form.quantity} onChange={e=>update('quantity',Number(e.target.value))}/>{fieldError('quantity')}</div>
             <div className="sm:col-span-2">{label('order-custom','Customization preferences')}<textarea className="form-field min-h-28" id="order-custom" required maxLength={1000} value={form.customizationPreferences} onChange={e=>update('customizationPreferences',e.target.value)} placeholder="Card finish, printed name, logo placement, or other preferences"/>{fieldError('customizationPreferences')}</div>
             <div className="sm:col-span-2">{label('order-delivery','Delivery location/details')}<textarea className="form-field min-h-24" id="order-delivery" required maxLength={500} value={form.deliveryDetails} onChange={e=>update('deliveryDetails',e.target.value)} placeholder="City/municipality, province and preferred fulfillment details"/>{fieldError('deliveryDetails')}</div>
             <div className="sm:col-span-2">{label('order-artwork','Reference artwork',false)}<input className="form-field" id="order-artwork" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-              onChange={e=>changeArtwork(e.target.files?.[0])}/><p className="form-help">Optional JPEG or PNG under 5 MB. Uploaded privately, stripped of metadata and visible only to TAPOST administrators. WebP is not supported.</p></div>
+              onChange={e=>changeArtwork(e.target.files?.[0])}/><p className="form-help">Optional JPEG or PNG under 5 MB. Uploaded privately, stripped of metadata and visible only to StraightUp administrators. WebP is not supported.</p></div>
             <div className="sm:col-span-2">{label('order-message','Additional message',false)}<textarea className="form-field min-h-24" id="order-message" maxLength={1500} value={form.additionalMessage} onChange={e=>update('additionalMessage',e.target.value)}/></div>
           </div>
         </section>

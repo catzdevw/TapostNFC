@@ -88,7 +88,7 @@ public class ProfileAvatarService {
     public void upload(String principal,MultipartFile file) {
         Profile profile=profiles.own(principal);
         if(profile.getStatus().equals("SUSPENDED"))
-            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact TAPOST support.");
+            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact StraightUp support.");
         byte[] clean=sanitize(file);
         S3Client s3=requireStorage();
         String key="profile-avatars/"+profile.getId()+"/"+UUID.randomUUID()+".png";
@@ -113,7 +113,7 @@ public class ProfileAvatarService {
     public void remove(String principal) {
         Profile profile=profiles.own(principal);
         if(profile.getStatus().equals("SUSPENDED"))
-            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact TAPOST support.");
+            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact StraightUp support.");
         ProfileAsset previous=assets.findByProfileId(profile.getId()).orElse(null);
         if(previous!=null){
             S3Client s3=requireStorage();

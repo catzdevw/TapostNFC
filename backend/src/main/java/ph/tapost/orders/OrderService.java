@@ -64,7 +64,7 @@ public class OrderService {
                 "Provide a UUID Idempotency-Key header.");
         }
         if (!"TAPOST_STANDARD".equals(request.productCode()))
-            throw new ApiFailure(HttpStatus.BAD_REQUEST,"INVALID_PRODUCT","Please choose a listed TAPOST product.");
+            throw new ApiFailure(HttpStatus.BAD_REQUEST,"INVALID_PRODUCT","Please choose a listed StraightUp product.");
         if (!request.privacyAccepted())
             throw new ApiFailure(HttpStatus.BAD_REQUEST,"PRIVACY_REQUIRED","Privacy acknowledgement is required.");
         String artHash="";

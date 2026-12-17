@@ -9,11 +9,12 @@ function renderAt(path:string):string {
   return renderToStaticMarkup(createElement(MemoryRouter,
     {initialEntries:[path]},createElement(AuthProvider,null,createElement(App))))
 }
-describe('TAPOST Phase 1 navigation',()=>{
+describe('StraightUp navigation',()=>{
   it('renders the full public home with useful CTAs',()=>{
     const page=renderAt('/')
-    expect(page).toContain('One card.')
-    expect(page).toContain('Every connection.')
+    expect(page).toContain('Make every')
+    expect(page).toContain('connection count.')
+    expect(page).toContain('/brand/wordmark.webp')
     expect(page).toContain('/products')
     expect(page).toContain('/order')
   })
@@ -26,7 +27,7 @@ describe('TAPOST Phase 1 navigation',()=>{
   })
   it('provides real form routes',()=>{
     expect(renderAt('/order')).toContain('Submit order inquiry')
-    expect(renderAt('/register')).toContain('Create your TAPOST account')
+    expect(renderAt('/register')).toContain('Create your StraightUp account')
     expect(renderAt('/login')).toContain('Sign in')
     expect(renderAt('/forgot-password')).toContain('Send reset instructions')
   })
@@ -34,7 +35,7 @@ describe('TAPOST Phase 1 navigation',()=>{
     expect(renderAt('/t/aPublicToken')).toContain('Page not found')
   })
   it('renders the explicit private activation flow',()=>{
-    expect(renderAt('/activate')).toContain('Activate your TAPOST card')
+    expect(renderAt('/activate')).toContain('Activate your StraightUp card')
   })
   it('protects customer and admin card management screens',()=>{
     expect(renderAt('/dashboard/cards')).toContain('Checking your session')

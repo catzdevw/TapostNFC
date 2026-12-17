@@ -116,7 +116,7 @@ export function ProfileEditor() {
     </div>
     <div className="mt-7 space-y-3" aria-live="polite">
       {error&&<Alert text={error} warning/>}{message&&<Alert text={message}/>}
-      {profile?.status==='SUSPENDED'&&<Alert warning text="This profile is suspended. Contact TAPOST support to request restoration."/>}
+      {profile?.status==='SUSPENDED'&&<Alert warning text="This profile is suspended. Contact StraightUp support to request restoration."/>}
       <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
         <div className="flex items-center justify-between"><strong className="text-sm">Ready to publish</strong>
           <span className="text-sm font-semibold">{complete?'Core details complete':'Details needed'}</span></div>
@@ -228,10 +228,10 @@ export function PublicProfilePage() {
     let active=true
     if(!slug){setLoading(false);return}
     api.get<PublicProfile>('/profiles/'+encodeURIComponent(slug))
-      .then(p=>{if(active){setView(p);document.title=p.displayName+' — TAPOST'}})
-      .catch(()=>{if(active){setView(null);document.title='Profile unavailable — TAPOST'}})
+      .then(p=>{if(active){setView(p);document.title=p.displayName+' — StraightUp'}})
+      .catch(()=>{if(active){setView(null);document.title='Profile unavailable — StraightUp'}})
       .finally(()=>{if(active)setLoading(false)})
-    return()=>{active=false;document.title='TAPOST — One card. Every connection.'}
+    return()=>{active=false;document.title='StraightUp — Make every connection count.'}
   },[slug])
   return <SiteLayout><main className="container-pad min-h-[65vh] bg-neutral-50 py-12 sm:py-20">
     {loading?<p className="text-center text-sm" role="status">Loading profile…</p>:
@@ -239,7 +239,7 @@ export function PublicProfilePage() {
       <div className="mx-auto max-w-lg rounded-3xl border border-neutral-200 bg-white p-10 text-center">
         <h1 className="text-2xl font-semibold">Profile unavailable</h1>
         <p className="mt-4 text-sm text-neutral-600">This profile does not exist or is not currently public.</p>
-        <Link to="/" className="btn-outline mt-7">Return to TAPOST</Link>
+        <Link to="/" className="btn-outline mt-7">Return to StraightUp</Link>
       </div>}
   </main></SiteLayout>
 }

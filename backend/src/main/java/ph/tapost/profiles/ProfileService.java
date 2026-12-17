@@ -97,7 +97,7 @@ public class ProfileService {
         validate(input);
         Profile profile=own(email);
         if(profile.getStatus().equals("SUSPENDED"))
-            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact TAPOST support about this profile.");
+            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact StraightUp support about this profile.");
         if(input.version()==null || input.version()!=profile.getVersion())
             throw new ApiFailure(HttpStatus.CONFLICT,"STALE_PROFILE","Your profile changed. Reload before saving.");
         if(!profile.getSlug().equals(input.slug()) && profiles.existsBySlug(input.slug()))
@@ -130,7 +130,7 @@ public class ProfileService {
     public ProfileDtos.PrivateProfile publish(String email) {
         Profile p=own(email);
         if(p.getStatus().equals("SUSPENDED"))
-            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact TAPOST support about this profile.");
+            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact StraightUp support about this profile.");
         if(customer(email).getEmailVerifiedAt()==null)
             throw new ApiFailure(HttpStatus.FORBIDDEN,"EMAIL_NOT_VERIFIED","Verify your email before publishing.");
         boolean contact=(p.isEmailPublic() && !p.getContactEmail().isBlank())
@@ -147,7 +147,7 @@ public class ProfileService {
     public ProfileDtos.PrivateProfile unpublish(String email) {
         Profile p=own(email);
         if(p.getStatus().equals("SUSPENDED"))
-            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact TAPOST support about this profile.");
+            throw new ApiFailure(HttpStatus.FORBIDDEN,"PROFILE_SUSPENDED","Contact StraightUp support about this profile.");
         p.unpublish();profiles.saveAndFlush(p);
         return privateDto(p);
     }

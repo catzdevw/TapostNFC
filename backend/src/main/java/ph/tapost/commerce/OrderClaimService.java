@@ -51,8 +51,8 @@ public class OrderClaimService {
                     UUID.randomUUID(),orderId,user.getId(),TokenHashes.sha256(secret),
                     java.sql.Timestamp.from(Instant.now().plus(Duration.ofHours(24))));
                 SimpleMailMessage message=new SimpleMailMessage();message.setFrom(from);message.setTo(orderEmail);
-                message.setSubject("Link your TAPOST order "+reference.strip().toUpperCase(Locale.ROOT)+" securely");
-                message.setText("Open this private link while signed into your verified TAPOST account. "+
+                message.setSubject("Link your StraightUp order "+reference.strip().toUpperCase(Locale.ROOT)+" securely");
+                message.setText("Open this private link while signed into your verified StraightUp account. "+
                     "It expires in 24 hours and works once.\n\n"+
                     UriComponentsBuilder.fromUriString(base+"/claim-order")
                         .fragment(secret).build().toUriString()+

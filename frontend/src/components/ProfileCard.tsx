@@ -21,7 +21,7 @@ export function ProfileCard({profile,preview=false,avatarSrc}:{profile:PublicPro
           <span aria-label="Profile monogram">{initial}</span>}
       </div>
       <div className="mt-6">
-        <p className="text-xs font-semibold uppercase tracking-[.16em] text-neutral-500">TAPOST Digital Profile</p>
+        <p className="text-xs font-semibold uppercase tracking-[.16em] text-neutral-500">StraightUp Digital Profile</p>
         <h1 className="mt-3 break-words text-3xl font-semibold tracking-[-.05em]">{profile.displayName}</h1>
         {profile.professionalTitle && <p className="mt-2 text-base font-medium">{profile.professionalTitle}</p>}
         {profile.businessName && <p className="mt-1 text-sm text-neutral-600">{profile.businessName}</p>}
@@ -39,7 +39,7 @@ export function ProfileCard({profile,preview=false,avatarSrc}:{profile:PublicPro
           <span className="break-words">{link.label}</span><span aria-hidden="true">↗</span></a>)}
       </div>
       {profile.address && <p className="mt-7 whitespace-pre-line text-sm leading-7 text-neutral-600"><strong>Location</strong><span className="mt-1 block">{profile.address}</span></p>}
-      <div className="mt-10 border-t border-neutral-200 pt-5 text-center text-xs font-medium text-neutral-500">Connected by <span className="font-black tracking-[-.07em] text-neutral-900">TAPOST.</span></div>
+      <div className="mt-10 border-t border-neutral-200 pt-5 text-center text-xs font-medium text-neutral-500">Connected by <span className="font-black tracking-[-.07em] text-neutral-900">StraightUp.</span></div>
     </div>
   </article>
 }

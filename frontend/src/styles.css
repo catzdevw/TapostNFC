@@ -4,18 +4,20 @@
 html{scroll-behavior:smooth}
 body{margin:0;min-width:320px;background:#fff}
 :focus-visible{outline:3px solid #525252!important;outline-offset:3px}
-::selection{background:#171717;color:white}
+::selection{background:#c8ff45;color:#101010}
 input,textarea,select,button{font:inherit}
 .form-field{width:100%;min-height:48px;padding:12px 14px;border:1px solid #d4d4d4;border-radius:12px;background:white;color:#171717}
 .form-field:focus{border-color:#171717;outline:2px solid #a3a3a3;outline-offset:2px}
 .form-label{display:block;margin:0 0 7px;font-size:14px;font-weight:600;color:#262626}
 .form-help{font-size:12px;line-height:1.5;color:#737373;margin-top:5px}
 .form-error{font-size:13px;color:#b91c1c;margin-top:6px}
-.btn-primary{display:inline-flex;min-height:48px;align-items:center;justify-content:center;border-radius:9999px;background:#111;color:white;padding:12px 25px;font-size:14px;font-weight:650;cursor:pointer}
-.btn-primary:hover{background:#404040}
+.btn-primary{display:inline-flex;min-height:48px;align-items:center;justify-content:center;border-radius:9999px;background:#c8ff45;color:#101010;padding:12px 25px;font-size:14px;font-weight:650;cursor:pointer}
+.btn-primary:hover{background:#b4ed31}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed}
 .btn-outline{display:inline-flex;min-height:48px;align-items:center;justify-content:center;border:1px solid #d4d4d4;border-radius:9999px;padding:12px 25px;font-size:14px;font-weight:650}
 .btn-outline:hover{background:#f5f5f5}
 .container-pad{max-width:1280px;margin:auto;padding-left:20px;padding-right:20px}
 @media(min-width:640px){.container-pad{padding-left:32px;padding-right:32px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.brand-dark .text-neutral-600{color:#d4d4d4}.brand-dark .text-neutral-500{color:#c8ff45}

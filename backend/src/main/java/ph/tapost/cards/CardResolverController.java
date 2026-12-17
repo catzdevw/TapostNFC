@@ -16,10 +16,10 @@ public class CardResolverController {
                 .header("X-Robots-Tag","noindex").build();
         String html="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"+
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"+
-            "<meta name=\"robots\" content=\"noindex\"><title>Card unavailable — TAPOST</title></head>"+
+            "<meta name=\"robots\" content=\"noindex\"><title>Card unavailable — StraightUp</title></head>"+
             "<body style=\"font-family:system-ui,sans-serif;margin:12vh auto;padding:24px;max-width:480px;text-align:center\">"+
-            "<h1>This card is unavailable</h1><p>This TAPOST card cannot be opened right now. "+
-            "Contact the card owner or TAPOST support.</p><a href=\"/\">TAPOST home</a></body></html>";
+            "<h1>This card is unavailable</h1><p>This StraightUp card cannot be opened right now. "+
+            "Contact the card owner or StraightUp support.</p><a href=\"/\">StraightUp home</a></body></html>";
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .header(HttpHeaders.CACHE_CONTROL,"no-store, no-cache, max-age=0")
             .header("X-Robots-Tag","noindex").contentType(MediaType.TEXT_HTML).body(html);

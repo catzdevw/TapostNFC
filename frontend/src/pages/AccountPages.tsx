@@ -57,7 +57,7 @@ export function RegisterPage() {
       setPassword('');setConfirm('')
     })
   }
-  return <AuthFrame title="Create your TAPOST account" subtitle="Manage your future card and digital profile from one secure place.">
+  return <AuthFrame title="Create your StraightUp account" subtitle="Manage your future card and digital profile from one secure place.">
     <Feedback error={state.error} message={state.message}/>
     <form onSubmit={submit} className="space-y-5">
       <Field id="register-name" label="Display name" value={name} onChange={setName} maxLength={120} autoComplete="name"/>
@@ -87,7 +87,7 @@ export function LoginPage({ admin=false }: { admin?:boolean }) {
       navigate(user.role==='ADMIN'?'/admin':pending?'/activate':pendingOrder?'/dashboard/orders':'/dashboard',{replace:true})
     })
   }
-  return <AuthFrame title={admin?'Administrator sign in':'Welcome back'} subtitle={admin?'Access to TAPOST operations is restricted to authorized administrators.':'Sign in to your secure customer account.'}>
+  return <AuthFrame title={admin?'Administrator sign in':'Welcome back'} subtitle={admin?'Access to StraightUp operations is restricted to authorized administrators.':'Sign in to your secure customer account.'}>
     <Feedback error={state.error}/>
     <form onSubmit={submit} className="space-y-5">
       <Field id="login-email" label="Email address" type="email" value={email} onChange={setEmail} autoComplete="username"/>
@@ -95,7 +95,7 @@ export function LoginPage({ admin=false }: { admin?:boolean }) {
       <div className="text-right"><Link to="/forgot-password" className="text-sm font-medium underline">Forgot password?</Link></div>
       <button disabled={state.pending} className="btn-primary w-full">{state.pending?'Signing in…':'Sign in'}</button>
     </form>
-    {!admin && <p className="mt-6 text-center text-sm text-neutral-600">New to TAPOST? <Link className="font-semibold text-black underline" to="/register">Create an account</Link></p>}
+    {!admin && <p className="mt-6 text-center text-sm text-neutral-600">New to StraightUp? <Link className="font-semibold text-black underline" to="/register">Create an account</Link></p>}
   </AuthFrame>
 }
 
@@ -242,7 +242,7 @@ export function AdminDashboard() {
   async function logout(){try{await signOut();navigate('/',{replace:true})}catch{setError('Unable to sign out.')}}
   return <SiteLayout><div className="container-pad py-16">
     <div className="flex flex-wrap justify-between gap-6"><div><p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Restricted operations</p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-[-.06em]">TAPOST Administration</h1><p className="mt-3 text-sm text-neutral-600">Signed in as {account?.displayName} ({account?.email})</p></div>
+      <h1 className="mt-4 text-4xl font-semibold tracking-[-.06em]">StraightUp Administration</h1><p className="mt-3 text-sm text-neutral-600">Signed in as {account?.displayName} ({account?.email})</p></div>
       <button className="btn-outline" onClick={logout}>Sign out</button></div>
     <div className="mt-10 grid gap-4 sm:grid-cols-3">
       <Link to="/admin/cards" className="rounded-2xl border border-neutral-200 p-5 text-sm font-semibold hover:bg-neutral-50">NFC card provisioning and QA ↗</Link>

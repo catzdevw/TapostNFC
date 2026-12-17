@@ -58,20 +58,20 @@ public class ProfileShareController {
             "<meta name=\"referrer\" content=\"no-referrer\"><title>"+esc(title)+"</title>";
     }
     static String unavailable(){
-        return headStart("Profile unavailable — TAPOST")+
+        return headStart("Profile unavailable — StraightUp")+
             "<meta name=\"robots\" content=\"noindex,nofollow\">"+
-            meta("og:title","Profile unavailable — TAPOST")+
-            meta("og:description","This TAPOST profile is unavailable.")+
+            meta("og:title","Profile unavailable — StraightUp")+
+            meta("og:description","This StraightUp profile is unavailable.")+
             "<link rel=\"stylesheet\" href=\"/public-profile.css\"></head>"+
-            "<body><main class=\"share-shell\"><p class=\"eyebrow\">TAPOST</p>"+
+            "<body><main class=\"share-shell\"><p class=\"eyebrow\">StraightUp</p>"+
             "<h1>Profile unavailable</h1><p>This profile cannot be viewed.</p>"+
-            "<a href=\"/\">Return to TAPOST</a></main></body></html>";
+            "<a href=\"/\">Return to StraightUp</a></main></body></html>";
     }
     static String render(ProfileDtos.PublicProfile p,String origin){
         String canonical=origin+"/p/"+p.slug();
-        String title=p.displayName()+" | TAPOST";
+        String title=p.displayName()+" | StraightUp";
         String description=firstNonblank(p.biography(),p.professionalTitle(),p.businessName(),
-            "Connect with "+p.displayName()+" on TAPOST.");
+            "Connect with "+p.displayName()+" on StraightUp.");
         if(description.length()>180)description=description.substring(0,180);
         StringBuilder out=new StringBuilder(2048);
         out.append(headStart(title))
@@ -82,13 +82,13 @@ public class ProfileShareController {
             .append(meta("og:title",title))
             .append(meta("og:description",description))
             .append(meta("og:url",canonical))
-            .append(meta("og:site_name","TAPOST"))
+            .append(meta("og:site_name","StraightUp"))
             .append(twitter("twitter:card",p.avatarUrl()==null?"summary":"summary_large_image"))
             .append(twitter("twitter:title",title))
             .append(twitter("twitter:description",description));
         if(p.avatarUrl()!=null)out.append(meta("og:image",origin+p.avatarUrl()));
         out.append("<link rel=\"stylesheet\" href=\"/public-profile.css\"></head>")
-            .append("<body><main class=\"share-shell\"><a class=\"brand\" href=\"/\">TAPOST</a>")
+            .append("<body><main class=\"share-shell\"><a class=\"brand\" href=\"/\">StraightUp</a>")
             .append("<section class=\"identity\">");
         if(p.avatarUrl()!=null){
             out.append("<img class=\"avatar\" alt=\"Profile image\" src=\"")
@@ -113,7 +113,7 @@ public class ProfileShareController {
         out.append("<a href=\"/api/v1/profiles/").append(esc(p.slug()))
             .append("/vcard\">Save contact</a></section>");
         if(!p.address().isBlank())out.append("<p class=\"address\">").append(esc(p.address())).append("</p>");
-        out.append("<footer>Powered by <a href=\"/\">TAPOST</a></footer></main></body></html>");
+        out.append("<footer>Powered by <a href=\"/\">StraightUp</a></footer></main></body></html>");
         return out.toString();
     }
     private static String firstNonblank(String... options){
