@@ -14,6 +14,8 @@ describe('StraightUp navigation',()=>{
     const page=renderAt('/')
     expect(page).toContain('Make every')
     expect(page).toContain('connection count.')
+    expect(page).toContain('StraightUp empowers businesses to grow through smart NFC products and connected digital experiences that simplify customer interactions, strengthen engagement, and create new business opportunities.')
+    expect(page).toContain('Explore our products')
     expect(page).toContain('/brand/wordmark.webp')
     expect(page).toContain('/products')
     expect(page).toContain('/order')

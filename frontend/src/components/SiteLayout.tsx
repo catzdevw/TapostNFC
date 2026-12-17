@@ -48,7 +48,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <main className="flex-1">{children}</main>
     <footer className="border-t border-white/10 bg-[#101010] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-3">
-        <div><Brand/><p className="mt-4 max-w-xs text-sm leading-7 text-neutral-300">Make every connection count. Tap or scan to share your digital identity.</p></div>
+        <div><Brand/><p className="mt-4 max-w-xs text-sm leading-7 text-neutral-300">Make every connection count. Smart NFC products and connected digital experiences designed for business growth.</p></div>
         <div><h2 className="mb-4 font-semibold">Explore</h2>
           <div className="flex flex-col items-start gap-3 text-sm text-neutral-300">
             <Link to="/products">Cards</Link><Link to="/how-it-works">How it works</Link>
