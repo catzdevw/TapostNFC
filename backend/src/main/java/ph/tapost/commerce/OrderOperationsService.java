@@ -193,8 +193,8 @@ public class OrderOperationsService {
         event(id,actor,"ORDER_APPROVED","PENDING_REVIEW","AWAITING_PAYMENT","Approved quote v"+o.quoteVersion());
         SimpleMailMessage email=new SimpleMailMessage();
         email.setFrom(from);email.setTo(o.email());
-        email.setSubject("TAPOST quotation approved — "+o.reference());
-        email.setText("Your TAPOST quotation totals PHP "+
+        email.setSubject("StraightUp quotation approved — "+o.reference());
+        email.setText("Your StraightUp quotation totals PHP "+
             java.math.BigDecimal.valueOf(o.totalCentavos(),2).toPlainString()+
             ".\n\nPayment instructions:\n"+paymentInstructions+
             "\n\nPlease claim your order in your verified customer dashboard and submit a payment reference. "+

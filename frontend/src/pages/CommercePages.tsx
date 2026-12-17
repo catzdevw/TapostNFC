@@ -18,7 +18,7 @@ function Frame({title,subtitle,children,admin=true}:{title:string;subtitle:strin
     {admin?<nav aria-label="Operations navigation" className="mb-9 flex flex-wrap gap-2">
       {navigation.map(l=><Link key={l.to} to={l.to} className="rounded-full border border-neutral-300 px-4 py-2 text-xs font-semibold hover:bg-neutral-100">{l.text}</Link>)}
     </nav>:<Link className="text-sm font-semibold underline" to="/dashboard">Customer dashboard</Link>}
-    <p className="mt-5 text-xs font-bold uppercase tracking-[.15em] text-neutral-500">{admin?'TAPOST / Operations':'My TAPOST'}</p>
+    <p className="mt-5 text-xs font-bold uppercase tracking-[.15em] text-neutral-500">{admin?'StraightUp / Operations':'My StraightUp'}</p>
     <h1 className="mt-2 text-3xl font-semibold tracking-[-.05em] sm:text-5xl">{title}</h1>
     <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-600">{subtitle}</p>
     <div className="mt-8">{children}</div>
@@ -388,7 +388,7 @@ export function CustomerOrdersPage(){
         }
       }else await api.post('/me/orders/'+id+'/payment',body)
       setSelected(await api.get<OrderDetail>('/me/orders/'+id))
-      setMessage('Payment claim submitted. TAPOST will verify actual funds independently.')
+      setMessage('Payment claim submitted. StraightUp will verify actual funds independently.')
     })
   }
   return <Frame title="My orders" admin={false} subtitle="Access only orders you explicitly link using a private verification email.">
@@ -439,7 +439,7 @@ export function CustomerOrdersPage(){
           </p>}
         </Panel>
         <Panel title="Payment information">
-          <p className="whitespace-pre-line text-sm leading-7 text-neutral-700">{instructions||'Contact TAPOST for verified payment instructions.'}</p>
+          <p className="whitespace-pre-line text-sm leading-7 text-neutral-700">{instructions||'Contact StraightUp for verified payment instructions.'}</p>
           {selected.payments.map(p=><p className="mt-3 rounded-lg bg-neutral-50 p-3 text-sm" key={p.id}>
             {p.method} · {p.reference} — <strong>{pretty(p.reviewStatus)}</strong></p>)}
           {selected.order.fulfillmentStatus==='AWAITING_PAYMENT'&&
@@ -479,7 +479,7 @@ export function OrderClaimLandingPage(){
   },[account?.role,loading,navigate])
   return <SiteLayout><main className="container-pad flex min-h-[60vh] items-center justify-center py-16">
     <section className="w-full max-w-xl rounded-3xl border border-neutral-200 p-8">
-      <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Private TAPOST order link</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Private StraightUp order link</p>
       <h1 className="mt-3 text-3xl font-semibold">Confirm your order securely</h1>
       <p className="mt-4 text-sm leading-7 text-neutral-600">Sign in with the verified account that received this link, then explicitly confirm ownership. The claim secret is held only in this browser tab.</p>
       <div className="mt-6 flex flex-wrap gap-3">

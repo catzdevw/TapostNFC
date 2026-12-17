@@ -25,8 +25,8 @@ public class EmailDelivery {
         SimpleMailMessage mail=new SimpleMailMessage();
         mail.setFrom(from);
         mail.setTo(to);
-        mail.setSubject(verify?"Verify your TAPOST email":"Reset your TAPOST password");
-        mail.setText("Open this TAPOST link to "+(verify?"verify your email":"reset your password")+":\n\n"+
+        mail.setSubject(verify?"Verify your StraightUp email":"Reset your StraightUp password");
+        mail.setText("Open this StraightUp link to "+(verify?"verify your email":"reset your password")+":\n\n"+
             url+"\n\nIf you did not request this, you can ignore the message. Never share this link.");
         sender.send(mail);
     }

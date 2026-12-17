@@ -91,7 +91,7 @@ export function AdminCardsPage(){
   }
   return <SiteLayout><main className="container-pad py-12 sm:py-20">
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div><p className="text-xs font-bold uppercase tracking-[.2em] text-neutral-500">Admin / TAPOST-004</p>
+      <div><p className="text-xs font-bold uppercase tracking-[.2em] text-neutral-500">Admin / Card operations</p>
         <h1 className="mt-4 text-4xl font-semibold tracking-[-.06em]">NFC Card Provisioning</h1>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-neutral-600">Demo cards only. This workflow does not verify payments or authorize commercial shipment.</p></div>
       <Link to="/admin" className="btn-outline">Admin overview</Link>
@@ -150,7 +150,7 @@ export function AdminCardsPage(){
             <p className="mt-5 break-all text-sm font-medium">{card.canonicalUrl}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button type="button" className="btn-outline" onClick={()=>void navigator.clipboard.writeText(card.canonicalUrl)}>Copy permanent URL</button>
-              <a className="btn-primary" href={'/api/v1/admin/cards/'+card.id+'/qr'} download="tapost-qr.png">Download QR PNG</a>
+              <a className="btn-primary" href={'/api/v1/admin/cards/'+card.id+'/qr'} download="straightup-qr.png">Download QR PNG</a>
             </div>
             <p className="mt-4 text-xs leading-6 text-neutral-500">Program this exact URL in NFC Tools and print its generated QR. Token and encoded URL are immutable after registration.</p>
           </div>
@@ -228,7 +228,7 @@ export function MyCardsPage(){
   return <SiteLayout><main className="container-pad max-w-6xl py-12 sm:py-20">
     <div className="flex flex-wrap justify-between gap-4"><div>
       <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Customer workspace</p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-[-.06em]">My TAPOST Cards</h1>
+      <h1 className="mt-4 text-4xl font-semibold tracking-[-.06em]">My StraightUp Cards</h1>
       <p className="mt-3 text-sm text-neutral-600">Manage every card linked to your digital profile. Disabling one card does not affect others.</p></div>
       <Link to="/dashboard" className="btn-outline">Back to dashboard</Link></div>
     <div className="mt-7"><Warning error={error} success={message}/></div>
@@ -240,18 +240,18 @@ export function MyCardsPage(){
       </div>:
       <div className="mt-9 grid gap-6 md:grid-cols-2">{cards.map(c=><article key={c.id} className="rounded-3xl border border-neutral-200 p-6">
         <div className="flex justify-between gap-3"><h2 className="text-xl font-semibold">{c.reference}</h2><Status value={c.status}/></div>
-        <p className="mt-3 text-xs text-neutral-500">{c.demo?'Demonstration card':'TAPOST card'} · {c.chipType}</p>
+        <p className="mt-3 text-xs text-neutral-500">{c.demo?'Demonstration card':'StraightUp card'} · {c.chipType}</p>
         <p className="mt-4 break-all text-sm">{c.canonicalUrl}</p>
         <p className="mt-3 text-xs text-neutral-600">Linked profile ID: {c.profileId}</p>
         {c.activatedAt&&<p className="mt-2 text-xs text-neutral-500">Activated {new Date(c.activatedAt).toLocaleString()}</p>}
         {c.status==='ACTIVE'&&<img alt={'QR code for '+c.reference} className="mt-4 h-36 w-36 rounded-xl border border-neutral-200 p-2"
           src={'/api/v1/me/cards/'+c.id+'/qr'}/>}
         <div className="mt-6 flex flex-wrap gap-2">
-          {c.status==='ACTIVE'&&<a href={'/api/v1/me/cards/'+c.id+'/qr'} className="btn-outline" download="tapost-card-qr.png">Download QR</a>}
+          {c.status==='ACTIVE'&&<a href={'/api/v1/me/cards/'+c.id+'/qr'} className="btn-outline" download="straightup-card-qr.png">Download QR</a>}
           {c.status==='ACTIVE'&&<button type="button" className="btn-outline" disabled={busy} onClick={()=>void disable(c.id,'LOST')}>Report lost</button>}
           {c.status==='ACTIVE'&&<button type="button" className="btn-outline" disabled={busy} onClick={()=>void disable(c.id,'DISABLED')}>Disable card</button>}
         </div>
-        {c.status!=='ACTIVE'&&<p className="mt-4 text-sm text-neutral-600">This card is inactive. Contact TAPOST support for a replacement.</p>}
+        {c.status!=='ACTIVE'&&<p className="mt-4 text-sm text-neutral-600">This card is inactive. Contact StraightUp support for a replacement.</p>}
       </article>)}</div>}
   </main></SiteLayout>
 }
@@ -294,7 +294,7 @@ export function ActivatePage(){
   return <SiteLayout><main className="container-pad flex min-h-[68vh] justify-center py-16">
     <div className="w-full max-w-xl rounded-3xl border border-neutral-200 p-7 sm:p-10">
       <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Private activation invitation</p>
-      <h1 className="mt-4 text-3xl font-semibold tracking-[-.05em]">Activate your TAPOST card</h1>
+      <h1 className="mt-4 text-3xl font-semibold tracking-[-.05em]">Activate your StraightUp card</h1>
       <p className="mt-4 text-sm leading-7 text-neutral-600">Your invitation is linked to one card and one email. Simply tapping a card never transfers ownership.</p>
       <div className="mt-6"><Warning error={error} success={activated?'Card successfully activated.':''}/></div>
       {loading?<p role="status" className="mt-7">Checking session…</p>:!account?

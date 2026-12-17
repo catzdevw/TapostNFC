@@ -1,6 +1,8 @@
-# TAPOST — One card. Every connection.
+# StraightUp — Make every connection count.
 
-TAPOST is a focused NFC business-card platform. Blank NTAG213 cards are purchased from suppliers, then customized and encoded by TAPOST operators. A permanent TAPOST URL and matching QR code lead to a customer's editable, published digital profile. The public card token is a locator, **never proof of ownership**.
+> StraightUp is the new customer-facing identity for the TapostNFC project. Existing `TAPOST_*` configuration, product codes, database and NFC card identities remain stable for compatibility. Historical milestone identifiers below are retained.
+
+StraightUp is a focused NFC business-card platform. Blank NTAG213 cards are purchased from suppliers, then customized and encoded by StraightUp operators. A permanent card URL and matching QR code lead to a customer's editable, published digital profile. The public card token is a locator, **never proof of ownership**.
 
 ## Current implementation status
 

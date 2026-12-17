@@ -80,7 +80,7 @@ async function request<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELE
       method, headers, body, credentials: 'same-origin', cache: 'no-store',
     })
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach TAPOST. Check your connection and try again.')
+    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach StraightUp. Check your connection and try again.')
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({})) as {
@@ -107,7 +107,7 @@ export const api = {
     const response = await fetch('/api/v1'+path, {
       method:'POST', credentials:'same-origin', cache:'no-store',
       headers: { [token.headerName]:token.token, Accept:'application/json' }, body:data,
-    }).catch(() => { throw new ApiError(0,'NETWORK_ERROR','Cannot reach TAPOST.') })
+    }).catch(() => { throw new ApiError(0,'NETWORK_ERROR','Cannot reach StraightUp.') })
     if(!response.ok) {
       const parsed = await response.json().catch(() => ({})) as {code?:string;message?:string}
       throw new ApiError(response.status,parsed.code ?? 'UPLOAD_FAILED',parsed.message ?? 'Unable to upload image.')

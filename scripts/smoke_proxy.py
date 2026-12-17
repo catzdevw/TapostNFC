@@ -25,7 +25,7 @@ def main():
     status,headers,page=fetch("/t/not-a-real-card")
     assert status==404 and "This card is unavailable" in page
     status,headers,page=fetch("/dashboard")
-    assert status==200 and "TAPOST" in page # Browser app SPA fallback still works.
+    assert status==200 and "StraightUp" in page # Browser app SPA fallback still works.
     status,headers,css=fetch("/public-profile.css")
     assert status==200 and ".share-shell" in css
     status,headers,missing=fetch("/api/v1/profiles/missing-profile-proxy")
