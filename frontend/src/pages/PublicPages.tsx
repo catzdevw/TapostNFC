@@ -42,8 +42,8 @@ export function HomePage() {
       <div className="container-pad grid items-center gap-14 py-20 md:grid-cols-2 md:py-28">
         <div><p className="mb-6 text-sm font-bold uppercase tracking-[.12em]">StraightUp NFC</p>
           <h1 className="max-w-2xl text-5xl font-black leading-[.99] tracking-[-.065em] sm:text-7xl lg:text-[5.2rem]">Make every<br/>connection count.</h1>
-          <p className="mt-7 max-w-lg text-base leading-8 text-[#101010] sm:text-lg">A modern business card that turns introductions into connections. Tap with NFC or scan a QR to share your digital presence.</p>
-          <div className="mt-9 flex flex-wrap gap-3"><PrimaryLink to="/products">Explore Cards</PrimaryLink><Link to="/how-it-works" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#101010] px-7 py-3 text-sm font-semibold hover:bg-black/10">How It Works →</Link></div>
+          <p className="mt-7 max-w-lg text-base leading-8 text-[#101010] sm:text-lg">StraightUp empowers businesses to grow through smart NFC products and connected digital experiences that simplify customer interactions, strengthen engagement, and create new business opportunities.</p>
+          <div className="mt-9 flex flex-wrap gap-3"><PrimaryLink to="/products">Explore our products</PrimaryLink><Link to="/how-it-works" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#101010] px-7 py-3 text-sm font-semibold hover:bg-black/10">How It Works →</Link></div>
           <p className="mt-6 text-xs text-[#101010]">Card inquiries available now. Digital profile features are in development.</p>
         </div>
         <div className="relative rounded-[32px] bg-[#101010]/10 px-5 py-14 sm:px-8 md:py-20">
@@ -52,7 +52,7 @@ export function HomePage() {
       </div>
     </section>
     <section className="container-pad py-20 sm:py-28">
-      <SectionIntro eyebrow="Why StraightUp" title="An introduction that keeps going.">Business cards should work beyond the moment you hand them over. StraightUp combines a premium physical card with a future-ready digital destination.</SectionIntro>
+      <SectionIntro eyebrow="Why StraightUp" title="Turn everyday interactions into opportunities.">StraightUp connects smart NFC products with digital experiences built around customer engagement. A simple tap or scan can help people discover your business, explore your offerings and stay connected.</SectionIntro>
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {benefits.map(item=><div key={item.number} className="rounded-[24px] border border-neutral-200 p-7"><h3 className="mt-2 text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-7 text-neutral-600">{item.body}</p></div>)}
       </div>
@@ -64,7 +64,7 @@ export function HomePage() {
       </div>
     </section>
     <section className="container-pad py-20 sm:py-28">
-      <SectionIntro eyebrow="Our first offering" title="Designed to make a first impression.">Explore the initial StraightUp smart business card concept. Contact us for a custom quote and production options.</SectionIntro>
+      <SectionIntro eyebrow="Our first offering" title="Designed to make a first impression.">Our first product brings your business and its digital presence together in one NFC-enabled card. Contact us to discuss customization and production options.</SectionIntro>
       <div className="mt-12 grid overflow-hidden rounded-[28px] border border-neutral-200 lg:grid-cols-2">
         <div className="flex items-center bg-[#c8ff45] p-10 sm:p-16"><CardMockup small/></div>
         <div className="flex flex-col justify-center p-8 sm:p-12">
@@ -102,12 +102,12 @@ export function HomePage() {
 
 export function ProductsPage() {
   return <SiteLayout><div className="container-pad py-16 sm:py-24">
-    <SectionIntro eyebrow="Products" title="The StraightUp card collection.">We’re beginning with one focused NFC business card offering. Custom finishes, printing availability and pricing are discussed before confirmation.</SectionIntro>
+    <SectionIntro eyebrow="Products" title="The StraightUp card collection.">Discover our first connected product: a smart NFC card designed to help businesses share their digital presence and strengthen customer engagement. Custom finishes, printing availability and pricing are discussed before confirmation.</SectionIntro>
     <div className="mt-12 grid gap-10 rounded-[28px] border border-neutral-200 p-6 sm:p-10 md:grid-cols-2 md:items-center">
       <div className="rounded-[24px] bg-[#c8ff45] p-8 sm:p-12"><CardMockup small/></div>
       <div><span className="text-xs font-bold tracking-widest text-neutral-500">CARD 001</span>
         <h2 className="mt-5 text-3xl font-semibold tracking-tight">StraightUp Standard</h2>
-        <p className="mt-4 text-sm leading-8 text-neutral-600">An NFC-enabled business card with a printed QR code, customized and programmed after StraightUp confirms your order.</p>
+        <p className="mt-4 text-sm leading-8 text-neutral-600">A smart NFC card with a printed QR code that gives customers a direct path to your digital presence. Customization and programming follow order confirmation.</p>
         <p className="mt-5 text-sm text-neutral-700">Package: physical NFC card, programmed StraightUp URL and matching QR. Profile editing and activation belong to upcoming platform releases.</p>
         <div className="mt-7 text-xl font-semibold">Request a Quote</div><p className="mt-2 text-xs text-neutral-500">No confirmed public pricing, stock availability or shipping cost is published yet.</p>
         <div className="mt-7"><PrimaryLink to="/order">Inquire about this card</PrimaryLink></div>
