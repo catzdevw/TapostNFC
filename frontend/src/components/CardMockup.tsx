@@ -1,5 +1,5 @@
-export function CardMockup({ small = false }: { small?: boolean }) {
-  return <div className={'relative mx-auto w-full ' + (small ? 'max-w-sm' : 'max-w-[570px]')}
+export function CardMockup() {
+  return <div className="relative mx-auto w-full max-w-sm"
     role="img" aria-label="Black StraightUp NFC business card concept with contactless symbol and QR demonstration">
     <div className="aspect-[1.62/1] overflow-hidden rounded-[24px] border border-white/15 bg-[#101010] text-white shadow-[0_28px_70px_-20px_rgba(0,0,0,.38)]">
       <div className="relative flex h-full flex-col justify-between overflow-hidden px-[8%] py-[8%]">
@@ -21,6 +21,5 @@ export function CardMockup({ small = false }: { small?: boolean }) {
         </div>
       </div>
     </div>
-    {!small && <div className="mx-auto mt-5 flex items-center justify-center gap-2 text-xs font-medium text-neutral-800"><span className="h-2 w-2 rounded-full bg-neutral-950"/> Concept card · Physical appearance may vary</div>}
   </div>
 }

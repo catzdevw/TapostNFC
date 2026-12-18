@@ -39,16 +39,20 @@ export function FaqList({ limit }: { limit?: number }) {
 export function HomePage() {
   return <SiteLayout>
     <section className="border-b border-[#101010]/10 bg-[#c8ff45] text-[#101010]">
-      <div className="container-pad grid items-center gap-14 py-20 md:grid-cols-2 md:py-28">
+      <div className="container-pad grid items-center gap-9 py-12 md:grid-cols-2 md:py-20 lg:gap-14">
         <div><p className="mb-6 text-sm font-bold uppercase tracking-[.12em]">StraightUp NFC</p>
-          <h1 className="max-w-2xl text-5xl font-black leading-[.99] tracking-[-.065em] sm:text-7xl lg:text-[5.2rem]">Make every<br/>connection count.</h1>
+          <h1 className="max-w-2xl text-5xl font-black leading-[.99] tracking-[-.065em] sm:text-7xl md:text-[6.5vw] xl:text-[5.2rem]">Make every<br/>connection count.</h1>
           <p className="mt-7 max-w-lg text-base leading-8 text-[#101010] sm:text-lg">StraightUp empowers businesses to grow through smart NFC products and connected digital experiences that simplify customer interactions, strengthen engagement, and create new business opportunities.</p>
           <div className="mt-9 flex flex-wrap gap-3"><PrimaryLink to="/products">Explore our products</PrimaryLink><Link to="/how-it-works" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#101010] px-7 py-3 text-sm font-semibold hover:bg-black/10">How It Works →</Link></div>
           <p className="mt-6 text-xs text-[#101010]">Card inquiries available now. Digital profile features are in development.</p>
         </div>
-        <div className="relative rounded-[32px] bg-[#101010]/10 px-5 py-14 sm:px-8 md:py-20">
-          <CardMockup/>
-        </div>
+        <figure className="overflow-hidden rounded-[28px] bg-[#101010] text-white">
+          <img src="/brand/review-at-counter.webp" width="1448" height="1086" fetchPriority="high"
+            alt="A phone held near a StraightUp Google review card at a café counter" className="h-auto w-full"/>
+          <figcaption className="px-6 py-4 text-sm">
+            <span className="font-semibold text-[#c8ff45]">Design example</span> · Google reviews at checkout
+          </figcaption>
+        </figure>
       </div>
     </section>
     <section className="container-pad py-20 sm:py-28">
@@ -66,7 +70,7 @@ export function HomePage() {
     <section className="container-pad py-20 sm:py-28">
       <SectionIntro eyebrow="Our first offering" title="Designed to make a first impression.">Our first product brings your business and its digital presence together in one NFC-enabled card. Contact us to discuss customization and production options.</SectionIntro>
       <div className="mt-12 grid overflow-hidden rounded-[28px] border border-neutral-200 lg:grid-cols-2">
-        <div className="flex items-center bg-[#c8ff45] p-10 sm:p-16"><CardMockup small/></div>
+        <div className="flex items-center bg-[#c8ff45] p-10 sm:p-16"><CardMockup/></div>
         <div className="flex flex-col justify-center p-8 sm:p-12">
           <span className="w-fit rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold">REQUEST A QUOTE</span>
           <h3 className="mt-6 text-3xl font-semibold tracking-tight">StraightUp Standard Card</h3>
@@ -103,8 +107,20 @@ export function HomePage() {
 export function ProductsPage() {
   return <SiteLayout><div className="container-pad py-16 sm:py-24">
     <SectionIntro eyebrow="Products" title="The StraightUp card collection.">Discover our first connected product: a smart NFC card designed to help businesses share their digital presence and strengthen customer engagement. Custom finishes, printing availability and pricing are discussed before confirmation.</SectionIntro>
+    <section aria-label="Sample card designs" className="mt-10 grid gap-8 md:grid-cols-2">
+      <figure>
+        <img src="/brand/card-collection.webp" width="1536" height="1024" className="h-auto w-full rounded-[24px]"
+          alt="Six NFC card concepts for Facebook, Google reviews, a website, Instagram, Wi-Fi and contact sharing"/>
+        <figcaption className="mt-3 text-sm text-neutral-600"><strong className="text-neutral-950">At the counter</strong> · Bold designs for reviews and social pages</figcaption>
+      </figure>
+      <figure>
+        <img src="/brand/card-collection-minimal.webp" width="1536" height="1024" className="h-auto w-full rounded-[24px]"
+          alt="Minimal card designs for Facebook, Google reviews, a café menu, TikTok, LinkedIn and a collection of links"/>
+        <figcaption className="mt-3 text-sm text-neutral-600"><strong className="text-neutral-950">At the table</strong> · Simple layouts for menus and business links</figcaption>
+      </figure>
+    </section>
     <div className="mt-12 grid gap-10 rounded-[28px] border border-neutral-200 p-6 sm:p-10 md:grid-cols-2 md:items-center">
-      <div className="rounded-[24px] bg-[#c8ff45] p-8 sm:p-12"><CardMockup small/></div>
+      <div className="rounded-[24px] bg-[#c8ff45] p-8 sm:p-12"><CardMockup/></div>
       <div><span className="text-xs font-bold tracking-widest text-neutral-500">CARD 001</span>
         <h2 className="mt-5 text-3xl font-semibold tracking-tight">StraightUp Standard</h2>
         <p className="mt-4 text-sm leading-8 text-neutral-600">A smart NFC card with a printed QR code that gives customers a direct path to your digital presence. Customization and programming follow order confirmation.</p>
